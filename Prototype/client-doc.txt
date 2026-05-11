@@ -1,0 +1,230 @@
+powerplant: Powerplan(t)							  
+
+Leefstijl: Stress 
+
+Naam van de app: Powerplan(t) 
+
+SMART doel app: Onze app helpt gebruikers om stress te verminderen door eigen doelen te stellen en deze op je eigen tempo te halen  
+
+ 
+
+Scherm 1 – Startscherm / Dagoverzicht 
+
+Doel: Overzicht geven en rust creëren. De student moet direct voelen: ik heb grip. 
+
+Wat ziet de gebruiker bij openen? 
+
+Een rustige natuurachtergrond (bijv. landschap met boom) 
+
+Geen druk scherm. Wel warme kleuren. Geen felle animaties. 
+
+“Goedemorgen. Vandaag werk je aan jouw doelen 🌿” 
+
+Dagoverzicht: 
+
+3 geplande taken 
+
+Bedtijd voorstel: 23:15 
+
+Rustmoment ingepland om 20:30 
+
+Groeiende boom (visuele beloning) 
+
+Klein plantje als je net begint 
+
+Boom groeit bij behaalde doelen 
+
+Knoppen: 
+
+ Doel toevoegen 
+
+ AI planning bekijken 
+
+ Chat / buddy 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Scherm 2 – AI Planning & Doelen 
+
+Doel: 
+Structuur bieden en prestatiedruk verlagen. 
+
+Features: 
+
+Persoonlijke doelen invoeren: 
+
+Meer bewegen 
+
+Betere slaap 
+
+Minder stress 
+
+Schooldoelen 
+
+AI maakt automatisch: 
+
+Dagplanning 
+
+Realistische blokken 
+
+Bedtijd suggestie 
+
+Bij te volle planning zegt de app: 
+
+“Je planning is druk. Zullen we iets verplaatsen?” 
+
+ 
+
+Als doelen niet gehaald worden: 
+
+“Misschien is een kleiner doel fijner om mee te beginnen.” 
+
+ 
+
+Scherm 3 – Stressmoment / Avondmoment 
+
+Doel: Ingrijpen wanneer student piekert in bed of overzicht kwijt is. 
+
+Melding (vast tijdstip of zelf ingesteld): “Tijd om af te schakelen 🌙” 
+
+Opties: 
+
+ 2 minuten ademhaling 
+
+ Korte meditatie (video) 
+
+ Dagboek invoer 
+
+ Planning voor morgen bekijken 
+
+Extra functie: 
+Timer-modus: 
+Als student start met “focusblok”: 
+→ Telefoon tijdelijk vergrendeld 
+→ Niet wegklikbare timer 
+
+Na afronden: “Goed gedaan. Je boom groeit ” 
+
+Scherm 4 – Beloning & Groei 
+
+Doel: Motivatie via eigen groei, niet via competitie. 
+
+Visuele beloning: 
+
+Boom groeit bij behaalde doelen 
+
+Nieuwe bomen bij streak 
+
+Dieren verschijnen bij langere volhouding 
+
+Extra decoraties kopen met punten 
+
+Punten verdien je door: 
+
+Doelen afvinken 
+
+Rustmoment doen 
+
+Dag afsluiten 
+
+Belangrijk:  Geen ranglijst. Geen vergelijking met anderen. 
+
+Wel: Eigen record verbeteren & Weekoverzicht met compliment 
+
+Bij weekoverzicht: “Je hebt 4 van 5 dagen je planning gevolgd. Dat is sterke groei.” 
+
+ 
+
+Scherm 5 – Buddy & Sociale steun (optioneel) 
+
+Doel: Gehoord voelen zonder prestatiedruk. 
+
+Buddy koppelen met vergelijkbaar doel 
+
+Chatfunctie aan/uit 
+
+Successen delen mogelijk 
+
+Geen cijfers delen tenzij gebruiker dat wil 
+
+Focus: Samen groeien, niet winnen. 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Prioriteiten:  
+
+MUST-HAVES  
+
+Doelen en dagplanning / indeling 
+
+Beloning van doel met nieuwe bomen, dieren, vijver, bergen enzovoorts 
+
+Chatfunctie 
+
+  
+
+NICE-TO-HAVES 
+
+Tips en tricks 
+
+Mediatie 
+
+Dagboek  
+
+  
+
+ DO NOT 
+
+Heel veel felle kleuren 
+
+Dat je verplicht wordt om dingen te doen die je eigenlijk niet wil 
+
+  
+
+Aanvullende aantekeningen:  
+
+Groeiboom = gaat terug naar startscherm met bos 
+
+Agenda = planning van de maand kan instellen of je melding van gebeurtenis wil 
+
+Timer / klik = timer zetten om te leren of voor andere dingen 
+
+Dagboek = kan je van alles opschrijven, beetje notities 
+
+Mediatie / ademhalingsoefeningen = een balkje die omhoog en omlaag gaat. Omhoog is inademen en omlaag is uitademen 
+
+Tips and tricks = een sort chat gpt / google waar je alle tips enzo voor allerlei dingen kan opzoeken 
+
+
+add on:
+na overleg blijkt dat het buddie systeem met de chat niet zo nodig is maar dat het wel mooi zou zijn om de ai callender en de focus mode te maken. focus mode mag gewoon ook een werk timer zijn (zegmaar je kent het wel 25 min werken 5 min pauze, met mischien dat dan de telefoon fast zit in het timer scherm tijdens werk tijd) ook hoefen we niet persee een heel bos te hebben als dat te moeilijk is zolang er in iedergeval 1 groeiende boom is.

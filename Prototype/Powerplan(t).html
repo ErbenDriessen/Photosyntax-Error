@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Powerplan(t)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // ─── PNG asset paths ─────────────────────────────────────────────
+  // Drop real PNGs at these paths and they'll automatically replace
+  // the inline SVG fallbacks. Recommended: square, transparent bg.
+  //   assets/sprout.png  — the meditating Sprout mascot
+  //   assets/tree.png    — the growing tree
+  // If a PNG is missing or fails to load, the inline SVG is used.
+  // To switch to PNGs: drop the files at the paths below AND set
+  // usePngs: true. Until then we render the SVG fallback directly
+  // (no failed-fetch noise in the console).
+  window.ASSETS = {
+    usePngs: false,
+    mascot: 'assets/sprout.png',
+    tree:   'assets/tree.png',
+  };
+
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Nunito', 'system-ui', 'sans-serif'] },
+        colors: {
+          primary: '#7CB342',
+          'primary-soft': '#9BCE5C',
+          'primary-deep': '#6BA235',
+          deep: '#2E5D3A',
+          cream: '#FAF6E8',
+          yellow: '#FFF4C2',
+          mist: '#E8EFE3',
+          bark: '#8B6F47',
+          night: '#1B3A2F',
+          'dusk-1': '#4A5C6E',
+          'dusk-2': '#2D4356',
+          'dusk-3': '#1B2E3F',
+          'dusk-4': '#122538',
+        },
+        boxShadow: {
+          soft: '0 10px 30px -10px rgba(0,0,0,0.35), 0 2px 6px -2px rgba(0,0,0,0.15)',
+          glow: '0 0 60px rgba(255,244,194,0.25)',
+        },
+        borderRadius: { '4xl': '2rem', '5xl': '2.5rem' }
+      }
+    }
+  }
+</script>
+<style>
+  html, body { background: #2F4F3A; font-family: 'Nunito', sans-serif; -webkit-font-smoothing: antialiased; }
+  body { background:
+    radial-gradient(900px 600px at 20% 0%, #4C7256 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 100%, #25422D 0%, transparent 50%),
+    #2F4F3A;
+  }
+
+  /* iPhone frame */
+  .phone {
+    width: 390px; height: 844px;
+    border-radius: 56px;
+    background: #0A0A0A;
+    padding: 14px;
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,0.7), 0 20px 40px -20px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  .phone-screen { width:100%; height:100%; border-radius:44px; overflow:hidden; position:relative; background:#25422D; }
+  .notch { position:absolute; top:22px; left:50%; transform:translateX(-50%); width:120px; height:32px; background:#0A0A0A; border-radius:18px; z-index:50; }
+  @media (max-width: 480px) {
+    .phone { width: 100vw; height: 100vh; border-radius: 0; padding: 0; box-shadow: none; }
+    .phone-screen { border-radius: 0; }
+    .notch { display: none; }
+  }
+
+  /* status bar */
+  .status-bar { padding: 14px 28px 0; display:flex; justify-content:space-between; align-items:center; font-weight:700; color:rgba(255,255,255,0.9); font-size: 14px; }
+
+  /* screens */
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; }
+  .screen.active { display: flex; }
+  .screen-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .screen-scroll::-webkit-scrollbar { display: none; }
+
+  /* shared meadow background — glassy sky top, grassy forest bottom */
+  .dusk-bg { position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 35%),
+      linear-gradient(180deg, #A8C8A0 0%, #7AA37C 28%, #4E7B58 60%, #2C5238 88%, #1B3A2A 100%);
+  }
+  .dusk-bg.warm {
+    background:
+      linear-gradient(180deg, rgba(255,244,194,0.10) 0%, transparent 40%),
+      linear-gradient(180deg, #C2C29A 0%, #94A77B 28%, #5F7E5A 60%, #38543C 88%, #1F3826 100%);
+  }
+  .dusk-bg.deep {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 30%),
+      linear-gradient(180deg, #5C8262 0%, #3F6B49 40%, #25422D 100%);
+  }
+  /* soft hill horizon at bottom of every meadow screen */
+  .dusk-bg::after {
+    content: '';
+    position: absolute; left:0; right:0; bottom:0; height: 170px;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, transparent 0%, rgba(15,30,20,0.0) 30%, rgba(10,25,18,0.55) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 170' preserveAspectRatio='none'><path d='M0 110 Q60 70 130 90 T260 85 T390 100 L390 170 L0 170 Z' fill='%231B3A2A' opacity='.55'/><path d='M0 135 Q80 105 160 120 T320 125 T390 135 L390 170 L0 170 Z' fill='%230F2218' opacity='.78'/></svg>") no-repeat bottom / 100% 170px;
+  }
+  /* glassy cloud bands across the sky */
+  .dusk-bg::before {
+    content: '';
+    position: absolute; left:0; right:0; top:0; height: 280px;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 280px 70px at 18% 70px, rgba(255,255,255,0.18), transparent 70%),
+      radial-gradient(ellipse 240px 50px at 80% 130px, rgba(255,255,255,0.13), transparent 70%),
+      radial-gradient(ellipse 200px 50px at 40% 200px, rgba(255,255,255,0.10), transparent 70%);
+  }
+
+  /* glass card — the rust-card vibe */
+  .glass {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 24px;
+  }
+  .glass-strong {
+    background: rgba(255,255,255,0.10);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 28px;
+  }
+  .glass-warm { background: rgba(255,244,194,0.10); border: 1px solid rgba(255,244,194,0.18); border-radius: 24px; backdrop-filter: blur(6px); }
+  .glass-green { background: rgba(155,206,92,0.12); border: 1px solid rgba(155,206,92,0.22); border-radius: 24px; backdrop-filter: blur(6px); }
+
+  /* transitions */
+  .fade-in { animation: fadeIn 320ms ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+  .pop-in { animation: popIn 240ms cubic-bezier(.2,.9,.3,1.1) both; }
+  @keyframes popIn { from {opacity:0; transform: scale(.94);} to {opacity:1; transform: scale(1);} }
+
+  /* breathing scale on mascot */
+  .breathe { animation: breathe 4.8s ease-in-out infinite; transform-origin: center 80%; }
+  @keyframes breathe { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+  .breathe-slow { animation: breathe 7s ease-in-out infinite; transform-origin: center 80%; }
+
+  /* stars */
+  .star { position: absolute; width:2px; height:2px; background:#FFF4C2; border-radius:50%; opacity:.7; animation: twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% {opacity:.3; transform:scale(.8);} 50% {opacity:1; transform:scale(1.3);} }
+  .star-slow { animation: drift 30s linear infinite; }
+  @keyframes drift { 0%{transform:translateX(0);} 100% {transform:translateX(20px);} }
+
+  /* soft sun glow — no hard disc */
+  .moon { position:absolute; width:140px; height:140px; border-radius:50%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,250,210,0.55) 0%, rgba(255,240,190,0.28) 22%, rgba(255,235,180,0.10) 50%, transparent 75%);
+    pointer-events: none;
+  }
+
+  /* +10 float */
+  .float-up { animation: floatUp 1.2s ease-out forwards; }
+  @keyframes floatUp { 0% {opacity:0; transform:translateY(0) scale(.9);} 20%{opacity:1;} 100% {opacity:0; transform:translateY(-40px) scale(1.1);} }
+
+  /* tab bar */
+  .tab-btn { display:flex; flex-direction:column; align-items:center; gap:2px; flex:1; padding: 6px 0 4px; color:rgba(255,255,255,0.55); font-size:10px; font-weight:600; transition: color .2s; }
+  .tab-btn.active { color:#FFFFFF; }
+  .tab-btn .tab-dot { width:4px; height:4px; border-radius:50%; background: transparent; }
+  .tab-btn.active .tab-dot { background:#9BCE5C; }
+
+  /* chips */
+  .chip { padding: 12px 18px; border-radius: 999px; background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.85); font-weight:600; border:1.5px solid rgba(255,255,255,0.12); transition: all .2s; }
+  .chip.selected { background:#7CB342; color:white; border-color:#9BCE5C; box-shadow: 0 6px 18px -4px rgba(124,179,66,0.5); }
+
+  /* check circle (on dark) */
+  .check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.30); display:flex; align-items:center; justify-content:center; transition: all .2s; flex-shrink:0; background:transparent;}
+  .check.done { background:#7CB342; border-color:#7CB342; }
+  .check.done::after { content:''; width:6px; height:11px; border-right:2px solid white; border-bottom:2px solid white; transform: rotate(45deg) translate(-1px,-1px); }
+
+  /* progress ring (on dark) */
+  .ring-bg { stroke: rgba(255,255,255,0.10); }
+  .ring-fg { stroke: #9BCE5C; transition: stroke-dashoffset .6s ease; filter: drop-shadow(0 0 6px rgba(155,206,92,0.5)); }
+
+  /* breathing bar */
+  .breath-bar { width: 80px; background: linear-gradient(180deg, #9BCE5C, #7CB342); border-radius: 999px; transition: height 4s ease-in-out; box-shadow: 0 0 40px rgba(124,179,66,0.5);}
+
+  /* tree foliage gentle sway */
+  .sway { animation: sway 6s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes sway { 0%,100% {transform: rotate(-1deg);} 50% {transform: rotate(1deg);} }
+
+  /* page header */
+  .app-bar { padding: 6px 22px 10px; display:flex; align-items:center; justify-content:space-between; }
+  .app-bar h1 { font-size: 22px; font-weight: 800; color:#FFFFFF; letter-spacing:-0.01em; }
+
+  /* primary btn */
+  .btn-primary {
+    background: linear-gradient(180deg, #8BC547 0%, #7CB342 100%);
+    color: white; font-weight: 700;
+    padding: 16px 22px; border-radius: 22px;
+    box-shadow: 0 10px 24px -8px rgba(124,179,66,0.55), inset 0 1px 0 rgba(255,255,255,0.4);
+    transition: transform .12s, box-shadow .2s;
+  }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.08); color:white; font-weight:700;
+    padding: 16px 22px; border-radius: 22px; border:1.5px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(6px);
+  }
+  .btn-soft {
+    background: rgba(255,255,255,0.10); color:white; font-weight:700;
+    padding: 10px 14px; border-radius: 14px; border:1px solid rgba(255,255,255,0.12);
+    font-size: 13px;
+  }
+
+  /* timer ring */
+  .timer-ring-bg { stroke: rgba(255,255,255,0.08); }
+  .timer-ring-fg { stroke: #9BCE5C; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 8px rgba(155,206,92,0.4));}
+  .timer-ring-fg.break { stroke: #FFE38A; }
+
+  /* hide scrollbars */
+  ::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* asset images sit inside their wrappers */
+  .asset-wrap { display:flex; align-items:center; justify-content:center; position:relative; }
+  .asset-wrap > svg, .asset-wrap > img { width:100%; height:100%; object-fit: contain; }
+
+  /* mood pick */
+  .mood-pick { display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; padding:10px 4px; border-radius:18px; transition: all .2s; cursor:pointer; }
+  .mood-pick .face { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.1); transition: all .2s; }
+  .mood-pick .lbl { font-size:10px; font-weight:700; color: rgba(255,255,255,0.55); }
+  .mood-pick.selected .face { background:rgba(255,244,194,0.18); border-color:#FFF4C2; box-shadow: 0 0 24px rgba(255,244,194,0.25); transform: scale(1.06); }
+  .mood-pick.selected .lbl { color:#FFF4C2; }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center py-8 px-4">
+
+<div class="hidden sm:flex absolute top-6 left-0 right-0 justify-center pointer-events-none">
+  <div class="text-white/50 text-sm font-semibold tracking-wide">POWERPLAN(T) — concept prototype</div>
+</div>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="phone-screen">
+
+    <!-- =================================================== -->
+    <!-- SHARED BACKGROUND DECOR (added by JS per screen)    -->
+    <!-- =================================================== -->
+
+    <!-- ============= ONBOARDING ============= -->
+    <section id="screen-onboarding" class="screen active">
+      <div class="dusk-bg warm"></div>
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="star" style="top:8%;left:18%"></div>
+        <div class="star" style="top:14%;left:74%;animation-delay:-1s"></div>
+        <div class="star" style="top:22%;left:42%;animation-delay:-2s"></div>
+        <div class="star" style="top:10%;left:88%;animation-delay:-0.5s"></div>
+        <div class="moon" style="top:90px;right:-20px;width:90px;height:90px;opacity:.35"></div>
+      </div>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+
+        <!-- Step 1 -->
+        <div id="ob-1" class="ob-step flex-1 flex flex-col px-7 pt-4 pb-8 fade-in">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex gap-1.5">
+              <span class="h-1.5 w-8 rounded-full bg-primary-soft"></span>
+              <span class="h-1.5 w-8 rounded-full bg-white/15"></span>
+              <span class="h-1.5 w-8 rounded-full bg-white/15"></span>
+            </div>
+            <button class="text-white/55 text-sm font-semibold" onclick="finishOnboarding()">Overslaan</button>
+          </div>
+          <div class="flex-1 flex flex-col justify-center items-center text-center">
+            <div class="asset-wrap mascot-wrap breathe-slow mb-6" style="width:140px;height:140px"></div>
+            <h2 class="text-3xl font-extrabold mb-3 leading-tight">Hoi! Ik ben Sprout 🌱</h2>
+            <p class="text-white/70 text-lg mb-8">Hoe heet jij?</p>
+            <input id="name-input" type="text" placeholder="Jouw naam" autocomplete="off"
+              class="w-full bg-white/10 border-2 border-white/15 rounded-2xl px-5 py-4 text-lg text-white font-semibold text-center focus:outline-none focus:border-primary-soft placeholder:text-white/35 backdrop-blur-sm" />
+          </div>
+          <button class="btn-primary w-full mt-6" onclick="goOb(2)">Verder</button>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="ob-2" class="ob-step flex-1 flex-col px-7 pt-4 pb-8 hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex gap-1.5">
+              <span class="h-1.5 w-8 rounded-full bg-primary-soft"></span>
+              <span class="h-1.5 w-8 rounded-full bg-primary-soft"></span>
+              <span class="h-1.5 w-8 rounded-full bg-white/15"></span>
+            </div>
+            <button class="text-white/55 text-sm font-semibold" onclick="finishOnboarding()">Overslaan</button>
+          </div>
+          <div class="asset-wrap mascot-wrap mb-4 self-start" style="width:64px;height:64px"></div>
+          <h2 class="text-2xl font-extrabold mb-2 leading-tight">Waar wil jij aan werken?</h2>
+          <p class="text-white/65 mb-6">Kies wat bij je past. Je kunt het later aanpassen.</p>
+          <div id="goal-chips" class="flex flex-wrap gap-2.5 mb-6">
+            <button class="chip" data-goal="Meer bewegen">Meer bewegen</button>
+            <button class="chip" data-goal="Betere slaap">Betere slaap</button>
+            <button class="chip" data-goal="Minder stress">Minder stress</button>
+            <button class="chip" data-goal="Schooldoelen">Schooldoelen</button>
+            <button class="chip" data-goal="Meer rust nemen">Meer rust nemen</button>
+            <button class="chip" data-goal="Beter focussen">Beter focussen</button>
+          </div>
+          <div class="mt-auto">
+            <button class="btn-primary w-full" onclick="goOb(3)">Verder</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="ob-3" class="ob-step flex-1 flex-col px-7 pt-4 pb-8 hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex gap-1.5">
+              <span class="h-1.5 w-8 rounded-full bg-primary-soft"></span>
+              <span class="h-1.5 w-8 rounded-full bg-primary-soft"></span>
+              <span class="h-1.5 w-8 rounded-full bg-primary-soft"></span>
+            </div>
+          </div>
+          <div class="asset-wrap mascot-wrap mb-4 self-start" style="width:64px;height:64px"></div>
+          <h2 class="text-2xl font-extrabold mb-2 leading-tight">Hoe laat wil je meestal naar bed?</h2>
+          <p class="text-white/65 mb-8">We gebruiken dit alleen om je rustig richting bedtijd te begeleiden.</p>
+
+          <div class="glass p-6 flex items-center justify-center gap-3 mb-2">
+            <div class="flex flex-col items-center">
+              <button onclick="bumpHour(1)" class="text-white/50 text-xl">▴</button>
+              <div id="bed-h" class="text-5xl font-extrabold tabular-nums">23</div>
+              <button onclick="bumpHour(-1)" class="text-white/50 text-xl">▾</button>
+            </div>
+            <div class="text-5xl font-extrabold -mt-2">:</div>
+            <div class="flex flex-col items-center">
+              <button onclick="bumpMin(15)" class="text-white/50 text-xl">▴</button>
+              <div id="bed-m" class="text-5xl font-extrabold tabular-nums">15</div>
+              <button onclick="bumpMin(-15)" class="text-white/50 text-xl">▾</button>
+            </div>
+          </div>
+          <p class="text-center text-white/55 text-sm">🌙 Bedtijd</p>
+
+          <div class="mt-auto">
+            <button class="btn-primary w-full" onclick="finishOnboarding()">Klaar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= HOME / VANDAAG ============= -->
+    <section id="screen-home" class="screen">
+      <div class="dusk-bg"></div>
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="star" style="top:8%;left:15%"></div>
+        <div class="star" style="top:14%;left:62%;animation-delay:-1s"></div>
+        <div class="star" style="top:22%;left:38%;animation-delay:-2s"></div>
+        <div class="star" style="top:11%;left:84%;animation-delay:-0.5s"></div>
+        <div class="star" style="top:28%;left:18%;animation-delay:-1.5s"></div>
+        <div class="moon" style="top:110px; right:24px;"></div>
+      </div>
+      <!-- Soft hill silhouette at very bottom -->
+      <svg class="absolute bottom-0 left-0 right-0 pointer-events-none" viewBox="0 0 390 180" preserveAspectRatio="none" style="height:180px;width:100%;z-index:1;">
+        <path d="M0 120 Q60 80 130 100 T260 95 T390 110 L390 180 L0 180 Z" fill="#1B3A2A" opacity=".6"/>
+        <path d="M0 140 Q80 110 160 125 T320 130 T390 140 L390 180 L0 180 Z" fill="#0F2218" opacity=".7"/>
+      </svg>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+
+        <div class="app-bar">
+          <div>
+            <div class="text-xs text-white/55 font-semibold uppercase tracking-wider">Goedemorgen</div>
+            <h1 id="home-greeting">Hoi, Vriend</h1>
+          </div>
+          <button onclick="show('settings')" class="asset-wrap mascot-wrap" style="width:42px;height:42px"></button>
+        </div>
+        <p class="px-6 -mt-1 text-white/65">Vandaag werk je rustig aan jouw doelen.</p>
+
+        <div class="screen-scroll px-5 pt-4 pb-32">
+          <!-- Tree hero -->
+          <div class="relative glass-strong p-5 mb-5">
+            <div class="absolute top-4 right-5 text-xs font-bold text-yellow bg-yellow/15 px-2.5 py-1 rounded-full border border-yellow/25">Stadium 3 / 7</div>
+            <div class="absolute top-4 left-5 text-xs font-bold text-white/70">🌿 Jonge boom</div>
+
+            <div class="relative h-[260px] flex items-end justify-center mt-6">
+              <svg class="absolute" width="240" height="240" viewBox="0 0 240 240" style="left:50%; top:50%; transform:translate(-50%,-50%);">
+                <circle cx="120" cy="120" r="108" fill="none" class="ring-bg" stroke-width="3"/>
+                <circle id="home-ring" cx="120" cy="120" r="108" fill="none" class="ring-fg" stroke-width="3" stroke-linecap="round"
+                  transform="rotate(-90 120 120)"
+                  stroke-dasharray="678.58" stroke-dashoffset="271.43"/>
+              </svg>
+              <div class="asset-wrap tree-wrap" style="width:200px;height:240px"></div>
+              <div class="absolute bottom-2 -right-1 asset-wrap mascot-wrap breathe-slow" style="width:78px;height:78px"></div>
+            </div>
+
+            <div class="absolute bottom-5 left-5 flex items-center gap-2 bg-white/15 backdrop-blur rounded-full px-3 py-1.5 border border-white/15">
+              <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="#FFE38A" stroke="#E5BE3A" stroke-width="1"/></svg>
+              <span class="text-sm font-bold text-white tabular-nums" id="points-label">240 punten</span>
+            </div>
+          </div>
+
+          <!-- Today card -->
+          <div class="glass p-5 mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="font-extrabold text-white">Vandaag</div>
+              <div class="text-xs font-semibold text-white/55">do · 11 mei</div>
+            </div>
+            <div class="space-y-3" id="today-list">
+              <div class="flex items-center gap-3" onclick="toggleTask(this,1)">
+                <div class="check"></div>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold">Wandeling</div>
+                  <div class="text-xs text-white/55">15 min · buiten</div>
+                </div>
+                <div class="text-xs font-bold text-white/65 tabular-nums">08:30</div>
+              </div>
+              <div class="flex items-center gap-3" onclick="toggleTask(this,2)">
+                <div class="check"></div>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold">Studeerblok</div>
+                  <div class="text-xs text-white/55">45 min focus</div>
+                </div>
+                <div class="text-xs font-bold text-white/65 tabular-nums">13:00</div>
+              </div>
+              <div class="flex items-center gap-3" onclick="toggleTask(this,3)">
+                <div class="check"></div>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold">Rustmoment</div>
+                  <div class="text-xs text-white/55">ademhalen of mediteren</div>
+                </div>
+                <div class="text-xs font-bold text-white/65 tabular-nums">20:30</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bedtime card -->
+          <div class="glass-warm p-4 mb-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-yellow/25 flex items-center justify-center text-xl">🌙</div>
+            <div class="flex-1">
+              <div class="text-sm font-bold text-white">Bedtijd vanavond</div>
+              <div class="text-xs text-white/65">We dimmen alles vanaf 22:30</div>
+            </div>
+            <div class="text-lg font-extrabold text-yellow tabular-nums" id="bed-display">23:15</div>
+          </div>
+
+          <!-- CTA buttons -->
+          <div class="grid grid-cols-2 gap-3">
+            <button class="btn-ghost" onclick="show('planning')">+ Doel toevoegen</button>
+            <button class="btn-primary" onclick="show('focus')">▶ Start focusblok</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= PLANNING ============= -->
+    <section id="screen-planning" class="screen">
+      <div class="dusk-bg"></div>
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="star" style="top:10%;left:10%"></div>
+        <div class="star" style="top:18%;left:80%;animation-delay:-1s"></div>
+        <div class="star" style="top:26%;left:48%;animation-delay:-2s"></div>
+      </div>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+        <div class="app-bar">
+          <h1>Planning</h1>
+          <div class="asset-wrap mascot-wrap" style="width:36px;height:36px"></div>
+        </div>
+
+        <div class="screen-scroll px-5 pt-2 pb-32">
+
+          <div class="text-xs uppercase tracking-wider text-white/55 font-bold px-1 mb-2">Mijn doelen</div>
+          <div class="glass p-4 mb-5" id="goals-list"></div>
+
+          <div class="text-xs uppercase tracking-wider text-white/55 font-bold px-1 mb-2 flex items-center gap-2">
+            <span>Dagindeling</span>
+            <span class="bg-primary-soft/20 text-primary-soft px-1.5 py-0.5 rounded-md text-[10px] font-bold border border-primary-soft/30">AI</span>
+            <span class="font-normal normal-case tracking-normal text-white/40">— gemaakt voor jou</span>
+          </div>
+
+          <div class="glass p-5 mb-5 relative">
+            <div class="absolute left-[44px] top-6 bottom-6 w-px bg-white/10"></div>
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 text-xs font-bold text-white/55 tabular-nums">08:30</div>
+                <div class="w-3 h-3 rounded-full bg-primary-soft border-2 border-dusk-3 z-10 ring-2 ring-primary-soft/25"></div>
+                <div class="flex-1 bg-white/8 rounded-2xl px-3.5 py-2.5 flex items-center justify-between" style="background:rgba(255,255,255,0.08);">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sm">🚶</div>
+                    <div>
+                      <div class="text-sm font-bold">Wandeling</div>
+                      <div class="text-[11px] text-white/55">15 min</div>
+                    </div>
+                  </div>
+                  <div class="text-white/30 text-lg">⋮⋮</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-10 text-xs font-bold text-white/55 tabular-nums">10:00</div>
+                <div class="w-3 h-3 rounded-full bg-bark border-2 border-dusk-3 z-10 ring-2 ring-bark/25"></div>
+                <div class="flex-1 rounded-2xl px-3.5 py-2.5 flex items-center justify-between" style="background:rgba(139,111,71,0.18);border:1px solid rgba(139,111,71,0.22);">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sm">📚</div>
+                    <div>
+                      <div class="text-sm font-bold">School</div>
+                      <div class="text-[11px] text-white/55">tot 12:30</div>
+                    </div>
+                  </div>
+                  <div class="text-white/30 text-lg">⋮⋮</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-10 text-xs font-bold text-white/55 tabular-nums">13:00</div>
+                <div class="w-3 h-3 rounded-full bg-primary-soft border-2 border-dusk-3 z-10 ring-2 ring-primary-soft/25"></div>
+                <div class="flex-1 rounded-2xl px-3.5 py-2.5 flex items-center justify-between" style="background:rgba(155,206,92,0.18);border:1px solid rgba(155,206,92,0.25);">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm">🎯</div>
+                    <div>
+                      <div class="text-sm font-bold">Studeerblok</div>
+                      <div class="text-[11px] text-white/65">45 min focus</div>
+                    </div>
+                  </div>
+                  <div class="text-white/30 text-lg">⋮⋮</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-10 text-xs font-bold text-white/55 tabular-nums">17:30</div>
+                <div class="w-3 h-3 rounded-full bg-bark border-2 border-dusk-3 z-10 ring-2 ring-bark/25"></div>
+                <div class="flex-1 rounded-2xl px-3.5 py-2.5 flex items-center justify-between" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sm">🍽️</div>
+                    <div>
+                      <div class="text-sm font-bold">Eten</div>
+                      <div class="text-[11px] text-white/55">rustig moment</div>
+                    </div>
+                  </div>
+                  <div class="text-white/30 text-lg">⋮⋮</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-10 text-xs font-bold text-white/55 tabular-nums">20:30</div>
+                <div class="w-3 h-3 rounded-full bg-yellow border-2 border-dusk-3 z-10 ring-2 ring-yellow/25"></div>
+                <div class="flex-1 rounded-2xl px-3.5 py-2.5 flex items-center justify-between" style="background:rgba(255,244,194,0.14);border:1px solid rgba(255,244,194,0.22);">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm">🧘</div>
+                    <div>
+                      <div class="text-sm font-bold">Rustmoment</div>
+                      <div class="text-[11px] text-white/65">ademen · 10 min</div>
+                    </div>
+                  </div>
+                  <div class="text-white/30 text-lg">⋮⋮</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-warm p-4 mb-5">
+            <div class="flex items-start gap-3">
+              <div class="text-2xl leading-none mt-0.5">💡</div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold text-white mb-2">Je planning is best vol. Zullen we het studeerblok inkorten?</div>
+                <div class="flex gap-2">
+                  <button class="bg-yellow text-deep text-xs font-bold px-3 py-2 rounded-xl">Verplaatsen</button>
+                  <button class="btn-soft !py-2 !text-xs">Laat zo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-center text-xs text-white/45 px-6">Je kunt alles aanpassen — niets is verplicht.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= FOCUS — SETUP ============= -->
+    <section id="screen-focus" class="screen">
+      <div class="absolute inset-0" style="background: radial-gradient(120% 80% at 50% 0%, #2A4F3C 0%, #1B3A2F 60%, #0F2820 100%);"></div>
+      <div class="absolute inset-0 overflow-hidden">
+        <div class="star" style="top:10%;left:15%"></div>
+        <div class="star" style="top:18%;left:65%;animation-delay:-1s"></div>
+        <div class="star" style="top:25%;left:35%;animation-delay:-2s"></div>
+        <div class="star" style="top:14%;left:82%;animation-delay:-0.5s"></div>
+        <div class="star" style="top:30%;left:12%;animation-delay:-1.5s"></div>
+        <div class="star" style="top:8%;left:50%;animation-delay:-2.5s"></div>
+        <div class="star" style="top:22%;left:88%"></div>
+        <div class="star" style="top:38%;left:75%;animation-delay:-1.2s"></div>
+      </div>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+        <div class="app-bar">
+          <button class="text-white/70 text-sm font-bold" onclick="show('home')">← Terug</button>
+          <h1 class="!text-white !text-base !font-semibold">Focusmodus</h1>
+          <div style="width:36px"></div>
+        </div>
+
+        <div class="screen-scroll px-6 pt-2 pb-32 flex flex-col">
+
+          <div class="flex flex-col items-center mt-2 mb-4">
+            <div class="asset-wrap mascot-wrap breathe-slow" style="width:130px;height:130px"></div>
+          </div>
+
+          <div class="glass p-6 mb-4">
+            <h2 class="text-2xl font-extrabold text-center mb-1">Klaar om te focussen?</h2>
+            <p class="text-center text-white/60 text-sm mb-5">Kies een ritme dat bij je past.</p>
+
+            <div class="text-xs uppercase tracking-wider text-white/50 font-bold mb-2">Duur</div>
+            <div class="grid grid-cols-3 gap-2 mb-5">
+              <button class="dur-btn rounded-2xl py-3 font-bold text-sm" data-dur="25" data-brk="5" onclick="selectDur(this,25,5)">
+                <div class="text-base">25 / 5</div>
+                <div class="text-[10px] text-white/50 font-semibold">klassiek</div>
+              </button>
+              <button class="dur-btn rounded-2xl py-3 font-bold text-sm" data-dur="50" data-brk="10" onclick="selectDur(this,50,10)">
+                <div class="text-base">50 / 10</div>
+                <div class="text-[10px] text-white/50 font-semibold">lang</div>
+              </button>
+              <button class="dur-btn rounded-2xl py-3 font-bold text-sm" onclick="selectDur(this,15,3)">
+                <div class="text-base">Eigen</div>
+                <div class="text-[10px] text-white/50 font-semibold">15 / 3</div>
+              </button>
+            </div>
+
+            <div class="text-xs uppercase tracking-wider text-white/50 font-bold mb-2">Rondes</div>
+            <div class="grid grid-cols-4 gap-2 mb-2">
+              <button class="rnd-btn rounded-2xl py-3 font-bold" data-r="1" onclick="selectRnd(this,1)">1</button>
+              <button class="rnd-btn rounded-2xl py-3 font-bold" data-r="2" onclick="selectRnd(this,2)">2</button>
+              <button class="rnd-btn rounded-2xl py-3 font-bold" data-r="3" onclick="selectRnd(this,3)">3</button>
+              <button class="rnd-btn rounded-2xl py-3 font-bold" data-r="4" onclick="selectRnd(this,4)">4</button>
+            </div>
+          </div>
+
+          <button class="btn-primary w-full mb-2" onclick="startFocus()">Start focusblok</button>
+          <p class="text-center text-white/50 text-xs">🔒 Tijdens focus is je telefoon op slot.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= FOCUS — RUNNING ============= -->
+    <section id="screen-focusrun" class="screen">
+      <div class="absolute inset-0" style="background: radial-gradient(80% 60% at 50% 30%, #2A4F3C 0%, #1B3A2F 50%, #0A1C14 100%);"></div>
+      <div class="absolute inset-0 overflow-hidden star-slow">
+        <div class="star" style="top:8%;left:12%"></div>
+        <div class="star" style="top:14%;left:60%;animation-delay:-1s"></div>
+        <div class="star" style="top:20%;left:30%;animation-delay:-2s"></div>
+        <div class="star" style="top:11%;left:80%;animation-delay:-0.5s"></div>
+        <div class="star" style="top:28%;left:18%;animation-delay:-1.5s"></div>
+        <div class="star" style="top:6%;left:48%;animation-delay:-2.5s"></div>
+        <div class="star" style="top:18%;left:90%"></div>
+        <div class="star" style="top:34%;left:72%;animation-delay:-1.2s"></div>
+        <div class="star" style="top:52%;left:8%;animation-delay:-3s"></div>
+        <div class="star" style="top:62%;left:88%;animation-delay:-2.2s"></div>
+      </div>
+
+      <div class="relative z-10 flex flex-col h-full text-white items-center justify-between py-10 px-6">
+        <div class="text-center">
+          <div class="text-xs uppercase tracking-[0.3em] text-white/40 font-bold" id="focus-label">Werkblok 1 van 4</div>
+          <div class="text-sm font-semibold mt-1 text-white/80" id="focus-mode">Focus</div>
+        </div>
+
+        <div class="relative flex items-center justify-center" style="width:300px;height:300px;">
+          <svg viewBox="0 0 300 300" width="300" height="300" class="absolute inset-0">
+            <circle cx="150" cy="150" r="138" fill="none" class="timer-ring-bg" stroke-width="3"/>
+            <circle id="timer-ring" cx="150" cy="150" r="138" fill="none" class="timer-ring-fg" stroke-width="4" stroke-linecap="round"
+              transform="rotate(-90 150 150)"
+              stroke-dasharray="866.95" stroke-dashoffset="0"/>
+          </svg>
+          <div class="text-center">
+            <div class="text-7xl font-extrabold tabular-nums tracking-tight" id="timer-display">25:00</div>
+            <div class="text-xs uppercase tracking-[0.3em] text-white/40 font-bold mt-1" id="timer-sub">tikt rustig</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-4">
+          <div class="asset-wrap mascot-wrap breathe" style="width:96px;height:96px;filter: drop-shadow(0 0 30px rgba(124,179,66,0.3));"></div>
+          <div class="text-center text-white/55 text-xs italic px-6 max-w-[280px]" id="focus-quote">Adem rustig in… en uit. Sprout zit met je mee.</div>
+        </div>
+
+        <div id="bloom-area" class="absolute inset-0 pointer-events-none"></div>
+
+        <button onclick="stopFocus()" class="text-white/35 text-[11px] font-semibold underline-offset-4 hover:underline">Noodstop</button>
+      </div>
+    </section>
+
+    <!-- ============= RUSTMOMENT ============= -->
+    <section id="screen-rust" class="screen">
+      <div class="dusk-bg"></div>
+      <div class="absolute inset-0 overflow-hidden">
+        <div class="star" style="top:10%;left:20%"></div>
+        <div class="star" style="top:18%;left:70%;animation-delay:-1s"></div>
+        <div class="star" style="top:25%;left:40%;animation-delay:-2s"></div>
+        <div class="star" style="top:8%;left:85%;animation-delay:-0.5s"></div>
+        <div class="star" style="top:30%;left:10%;animation-delay:-1.5s"></div>
+      </div>
+      <div class="moon" style="top:120px; right:40px;"></div>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+        <div class="app-bar">
+          <h1>Rustmoment</h1>
+          <div class="asset-wrap mascot-wrap" style="width:36px;height:36px"></div>
+        </div>
+
+        <div class="screen-scroll px-6 pt-4 pb-32" id="rust-content">
+          <div class="mt-6 mb-8">
+            <h2 class="text-3xl font-extrabold mb-2">Tijd om af te schakelen 🌙</h2>
+            <p class="text-white/70">Even je hoofd laten zakken?</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="startBreathing()" class="glass p-5 text-left aspect-square flex flex-col justify-between">
+              <div class="text-3xl">🌬️</div>
+              <div>
+                <div class="font-extrabold text-base leading-tight">2 minuten ademhaling</div>
+                <div class="text-white/50 text-xs mt-1">4 — 7 — 8 ritme</div>
+              </div>
+            </button>
+            <button onclick="openMeditation()" class="glass-warm p-5 text-left aspect-square flex flex-col justify-between">
+              <div class="text-3xl">🧘</div>
+              <div>
+                <div class="font-extrabold text-base leading-tight">Korte meditatie</div>
+                <div class="text-white/50 text-xs mt-1">5 of 10 min</div>
+              </div>
+            </button>
+            <button onclick="show('dagboek')" class="glass p-5 text-left aspect-square flex flex-col justify-between">
+              <div class="text-3xl">📓</div>
+              <div>
+                <div class="font-extrabold text-base leading-tight">Schrijf in je dagboek</div>
+                <div class="text-white/50 text-xs mt-1">1 zin is genoeg</div>
+              </div>
+            </button>
+            <button onclick="show('planning')" class="glass-green p-5 text-left aspect-square flex flex-col justify-between">
+              <div class="text-3xl">📅</div>
+              <div>
+                <div class="font-extrabold text-base leading-tight">Bekijk morgen</div>
+                <div class="text-white/50 text-xs mt-1">rustig vooruitkijken</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="mt-6 text-center text-white/40 text-xs">Geen druk. Kies wat past.</div>
+        </div>
+
+        <div id="breathe-overlay" class="absolute inset-0 z-30 hidden flex-col items-center justify-center" style="background: linear-gradient(180deg, #1B3A2F 0%, #0F2820 100%);">
+          <button onclick="stopBreathing()" class="absolute top-12 right-6 text-white/60 text-sm font-bold">Sluiten ×</button>
+          <div class="text-center text-white/90 font-extrabold text-3xl mb-2" id="breathe-cue">Adem in…</div>
+          <div class="text-white/50 text-sm mb-10" id="breathe-count">4 sec</div>
+          <div class="relative flex items-end" style="height: 240px;">
+            <div id="breath-bar" class="breath-bar" style="height: 30px;"></div>
+          </div>
+          <div class="mt-10 asset-wrap mascot-wrap breathe-slow" style="width:64px;height:64px"></div>
+          <div class="mt-6 text-white/40 text-xs">Ronde <span id="breathe-round">1</span> van 4</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= DAGBOEK (NIEUW) ============= -->
+    <section id="screen-dagboek" class="screen">
+      <div class="dusk-bg"></div>
+      <div class="absolute inset-0 overflow-hidden">
+        <div class="star" style="top:10%;left:15%"></div>
+        <div class="star" style="top:18%;left:72%;animation-delay:-1s"></div>
+        <div class="star" style="top:25%;left:42%;animation-delay:-2s"></div>
+        <div class="star" style="top:8%;left:88%;animation-delay:-0.5s"></div>
+      </div>
+      <div class="moon" style="top:110px; right:30px; width:48px; height:48px; opacity:.8;"></div>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+        <div class="app-bar">
+          <div class="flex items-center gap-2">
+            <button class="text-white/70 text-lg font-bold" onclick="show('rust')">←</button>
+            <h1>Dagboek</h1>
+          </div>
+          <div class="asset-wrap mascot-wrap" style="width:36px;height:36px"></div>
+        </div>
+
+        <div class="screen-scroll px-5 pt-2 pb-32">
+          <div class="px-1 mb-5">
+            <p class="text-white/70 text-sm leading-snug max-w-[300px]">Schrijf elke avond een paar woorden. Niemand leest mee — alleen jij.</p>
+          </div>
+
+          <!-- Today's prompt card -->
+          <div id="today-entry-card" class="glass-warm p-5 mb-5">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-xs uppercase tracking-wider text-yellow font-bold">Vandaag · do 11 mei</div>
+              <div id="today-entry-status" class="text-[10px] font-bold text-white/55">nog niet geschreven</div>
+            </div>
+            <div id="today-entry-preview" class="text-white/85 leading-snug text-sm mb-4">
+              Hoe voelde vandaag voor jou?
+            </div>
+            <button onclick="openDagboekWriter()" class="btn-primary w-full !py-3 !text-sm">
+              <span id="today-entry-cta">✏️ Schrijf nu</span>
+            </button>
+          </div>
+
+          <!-- Entries list -->
+          <div class="flex items-center justify-between px-1 mb-2">
+            <div class="text-xs uppercase tracking-wider text-white/55 font-bold">Eerder geschreven</div>
+            <div class="text-xs text-white/40 font-semibold" id="entry-count">— entries</div>
+          </div>
+          <div id="entries-list" class="space-y-2.5"></div>
+
+          <!-- Empty state placeholder (toggled by JS) -->
+          <div id="entries-empty" class="hidden glass p-6 text-center mt-2">
+            <div class="text-3xl mb-2">📓</div>
+            <div class="font-bold text-white mb-1">Nog geen entries</div>
+            <div class="text-white/55 text-xs">Begin vanavond met één zin.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WRITER OVERLAY -->
+      <div id="writer-overlay" class="absolute inset-0 z-40 hidden flex-col" style="background: linear-gradient(180deg, #2D4356 0%, #122538 100%);">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+        <div class="app-bar">
+          <button onclick="closeDagboekWriter()" class="text-white/70 text-sm font-bold">Annuleer</button>
+          <h1 class="!text-base !font-semibold">Nieuwe entry</h1>
+          <button onclick="saveDagboekEntry()" class="text-primary-soft text-sm font-bold">Bewaren</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-6 pt-2 pb-8">
+          <div class="text-xs uppercase tracking-wider text-white/55 font-bold mb-3" id="writer-date">vandaag · do 11 mei</div>
+
+          <div class="text-sm font-bold text-white mb-3">Hoe voel je je?</div>
+          <div id="mood-picker" class="flex gap-1 mb-6 glass p-2">
+            <div class="mood-pick" data-mood="moe"><div class="face">😴</div><div class="lbl">Moe</div></div>
+            <div class="mood-pick" data-mood="onrustig"><div class="face">😣</div><div class="lbl">Onrustig</div></div>
+            <div class="mood-pick" data-mood="rustig"><div class="face">😌</div><div class="lbl">Rustig</div></div>
+            <div class="mood-pick" data-mood="blij"><div class="face">🙂</div><div class="lbl">Blij</div></div>
+            <div class="mood-pick" data-mood="dankbaar"><div class="face">🌿</div><div class="lbl">Dankbaar</div></div>
+          </div>
+
+          <div class="text-sm font-bold text-white mb-2">Een paar woorden over vandaag</div>
+          <textarea id="writer-text" rows="8" placeholder="Vandaag was…"
+            class="w-full glass p-4 text-white placeholder:text-white/35 text-base leading-relaxed focus:outline-none focus:border-primary-soft resize-none"></textarea>
+
+          <!-- Prompt suggestions -->
+          <div class="text-xs uppercase tracking-wider text-white/45 font-bold mt-5 mb-2">Geen idee? Probeer…</div>
+          <div class="flex flex-wrap gap-2" id="prompt-chips">
+            <button class="btn-soft" onclick="useDagboekPrompt('Iets kleins wat ik vandaag fijn vond was…')">Iets kleins wat fijn was</button>
+            <button class="btn-soft" onclick="useDagboekPrompt('Waar ik mee zat vandaag is…')">Waar ik mee zat</button>
+            <button class="btn-soft" onclick="useDagboekPrompt('Morgen wil ik rustig…')">Morgen wil ik…</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= KORTE MEDITATIE ============= -->
+    <section id="screen-meditation" class="screen">
+      <div class="dusk-bg deep"></div>
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="star" style="top:8%;left:18%"></div>
+        <div class="star" style="top:14%;left:74%;animation-delay:-1s"></div>
+        <div class="star" style="top:22%;left:42%;animation-delay:-2s"></div>
+        <div class="moon" style="top:60px;right:-30px;opacity:.7"></div>
+      </div>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span> </span></div>
+        <div class="app-bar">
+          <button class="text-white/70 text-sm font-bold" onclick="closeMeditation(); show('rust')">← Terug</button>
+          <h1 class="!text-base !font-semibold">Korte meditatie</h1>
+          <div style="width:36px"></div>
+        </div>
+
+        <!-- SETUP -->
+        <div id="med-setup" class="screen-scroll px-6 pt-2 pb-32 flex flex-col">
+          <div class="flex flex-col items-center mt-4 mb-5">
+            <div class="asset-wrap mascot-wrap breathe-slow" style="width:130px;height:130px"></div>
+          </div>
+
+          <div class="glass p-6 mb-4">
+            <h2 class="text-2xl font-extrabold text-center mb-1">Even stilstaan</h2>
+            <p class="text-center text-white/65 text-sm mb-5">Sluit straks je ogen. Sprout helpt je terug naar je adem.</p>
+
+            <div class="text-xs uppercase tracking-wider text-white/50 font-bold mb-2">Duur</div>
+            <div class="grid grid-cols-3 gap-2 mb-5">
+              <button class="med-dur rounded-2xl py-3 font-bold text-sm" data-min="3" onclick="selectMedDur(this,3)">
+                <div class="text-base">3 min</div>
+                <div class="text-[10px] text-white/50 font-semibold">een korte pauze</div>
+              </button>
+              <button class="med-dur rounded-2xl py-3 font-bold text-sm" data-min="5" onclick="selectMedDur(this,5)">
+                <div class="text-base">5 min</div>
+                <div class="text-[10px] text-white/50 font-semibold">aanrader</div>
+              </button>
+              <button class="med-dur rounded-2xl py-3 font-bold text-sm" data-min="10" onclick="selectMedDur(this,10)">
+                <div class="text-base">10 min</div>
+                <div class="text-[10px] text-white/50 font-semibold">dieper</div>
+              </button>
+            </div>
+
+            <div class="text-xs uppercase tracking-wider text-white/50 font-bold mb-2">Sfeer</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button class="med-amb rounded-2xl py-2.5 font-semibold text-xs" data-amb="stilte" onclick="selectMedAmb(this,'stilte')">✨ Stilte</button>
+              <button class="med-amb rounded-2xl py-2.5 font-semibold text-xs" data-amb="bos" onclick="selectMedAmb(this,'bos')">🌲 Bos</button>
+              <button class="med-amb rounded-2xl py-2.5 font-semibold text-xs" data-amb="regen" onclick="selectMedAmb(this,'regen')">🌧️ Regen</button>
+            </div>
+          </div>
+
+          <button class="btn-primary w-full mb-2" onclick="startMeditation()">Start meditatie</button>
+          <p class="text-center text-white/45 text-xs">Je kunt op elk moment stoppen.</p>
+        </div>
+
+        <!-- RUNNING -->
+        <div id="med-run" class="hidden flex-1 flex-col items-center justify-between py-6 px-6 relative">
+          <div class="text-center">
+            <div class="text-xs uppercase tracking-[0.3em] text-white/40 font-bold" id="med-phase">Adem rustig</div>
+            <div class="text-sm font-semibold mt-1 text-white/75" id="med-ambient">stilte</div>
+          </div>
+
+          <div class="relative flex items-center justify-center" style="width:280px;height:280px;">
+            <!-- pulsing soft halo around mascot -->
+            <div id="med-halo" class="absolute rounded-full" style="width:280px;height:280px;background:radial-gradient(circle, rgba(155,206,92,0.25) 0%, rgba(155,206,92,0.10) 40%, transparent 70%);transition: transform 4s ease-in-out;"></div>
+            <svg viewBox="0 0 280 280" width="280" height="280" class="absolute inset-0">
+              <circle cx="140" cy="140" r="128" fill="none" class="timer-ring-bg" stroke-width="2"/>
+              <circle id="med-ring" cx="140" cy="140" r="128" fill="none" class="timer-ring-fg" stroke-width="3" stroke-linecap="round"
+                transform="rotate(-90 140 140)"
+                stroke-dasharray="804.25" stroke-dashoffset="0"/>
+            </svg>
+            <div class="text-center relative z-10">
+              <div class="asset-wrap mascot-wrap breathe-slow mx-auto mb-3" style="width:110px;height:110px;"></div>
+              <div class="text-4xl font-extrabold tabular-nums tracking-tight" id="med-display">5:00</div>
+            </div>
+          </div>
+
+          <div class="text-center text-white/60 text-sm italic px-6 max-w-[300px]" id="med-cue">
+            Laat je schouders zakken. Voel je adem komen en gaan.
+          </div>
+
+          <button onclick="stopMeditation()" class="text-white/40 text-[11px] font-semibold underline-offset-4 hover:underline">Beeindigen</button>
+        </div>
+
+        <!-- FINISHED -->
+        <div id="med-done" class="hidden flex-1 flex-col items-center justify-center px-6 text-center">
+          <div class="asset-wrap mascot-wrap breathe-slow mb-6" style="width:140px;height:140px;"></div>
+          <h2 class="text-3xl font-extrabold mb-2">Mooi gedaan 🌿</h2>
+          <p class="text-white/65 mb-8 max-w-[260px]">Neem nog even een seconde. Sta dan rustig op.</p>
+          <button class="btn-primary w-64" onclick="closeMeditation(); show('rust')">Klaar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= MIJN BOOM ============= -->
+    <section id="screen-tree" class="screen">
+      <div class="dusk-bg"></div>
+      <div class="absolute inset-0 overflow-hidden">
+        <div class="star" style="top:8%;left:18%"></div>
+        <div class="star" style="top:14%;left:64%;animation-delay:-1s"></div>
+        <div class="star" style="top:22%;left:40%;animation-delay:-2s"></div>
+        <div class="star" style="top:11%;left:84%;animation-delay:-0.5s"></div>
+        <div class="moon" style="top:120px;left:30px;width:44px;height:44px;opacity:.7"></div>
+      </div>
+      <svg class="absolute bottom-0 left-0 right-0 pointer-events-none" viewBox="0 0 390 220" preserveAspectRatio="none" style="height:220px;width:100%;z-index:1;">
+        <path d="M0 140 Q70 110 150 130 T300 125 T390 140 L390 220 L0 220 Z" fill="#1B3A2A" opacity=".55"/>
+        <path d="M0 170 Q90 140 180 155 T340 160 T390 170 L390 220 L0 220 Z" fill="#0F2218" opacity=".75"/>
+      </svg>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+        <div class="app-bar">
+          <h1>Mijn boom</h1>
+          <div class="asset-wrap mascot-wrap" style="width:36px;height:36px"></div>
+        </div>
+
+        <div class="screen-scroll px-5 pt-2 pb-32">
+
+          <div class="relative h-[300px] flex items-end justify-center mb-3">
+            <div class="asset-wrap tree-wrap sway" style="width:240px;height:280px;filter:drop-shadow(0 10px 30px rgba(0,0,0,0.4));"></div>
+            <svg class="absolute top-12 right-12" width="34" height="22" viewBox="0 0 34 22">
+              <path d="M2 14 Q8 6 16 10 Q22 4 32 8 Q24 14 16 12 Q10 18 2 14Z" fill="#8B6F47"/>
+              <circle cx="28" cy="9" r="1" fill="#2E5D3A"/>
+            </svg>
+            <svg class="absolute" style="bottom:8px;left:50%;transform:translateX(-50%);" width="120" height="14">
+              <ellipse cx="60" cy="7" rx="58" ry="6" fill="#9BCE5C" opacity=".18"/>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mb-5">
+            <div class="glass p-3 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Punten</div>
+              <div class="text-2xl font-extrabold tabular-nums" id="tree-points">240</div>
+            </div>
+            <div class="glass p-3 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Streak</div>
+              <div class="text-2xl font-extrabold tabular-nums">5 <span class="text-base">dgn</span></div>
+            </div>
+            <div class="glass p-3 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Deze week</div>
+              <div class="text-2xl font-extrabold tabular-nums">12/15</div>
+            </div>
+          </div>
+
+          <div class="glass p-4 mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="font-extrabold text-sm">Deze week</div>
+              <div class="text-xs text-white/45 font-semibold">week 19</div>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">
+              <div class="flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold text-white/45">m</div><div class="w-9 h-9 rounded-2xl bg-primary flex items-center justify-center text-white text-sm font-bold">✓</div></div>
+              <div class="flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold text-white/45">d</div><div class="w-9 h-9 rounded-2xl bg-primary flex items-center justify-center text-white text-sm font-bold">✓</div></div>
+              <div class="flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold text-white/45">w</div><div class="w-9 h-9 rounded-2xl bg-white/10 flex items-center justify-center text-white/40 text-xs">·</div></div>
+              <div class="flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold text-white/45">d</div><div class="w-9 h-9 rounded-2xl bg-primary flex items-center justify-center text-white text-sm font-bold">✓</div></div>
+              <div class="flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold text-white">v</div><div class="w-9 h-9 rounded-2xl border-2 border-primary-soft bg-primary/15 flex items-center justify-center text-white text-sm font-bold">·</div></div>
+              <div class="flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold text-white/45">z</div><div class="w-9 h-9 rounded-2xl bg-white/10 flex items-center justify-center text-white/30 text-xs">—</div></div>
+              <div class="flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold text-white/45">z</div><div class="w-9 h-9 rounded-2xl bg-white/10 flex items-center justify-center text-white/30 text-xs">—</div></div>
+            </div>
+          </div>
+
+          <div class="glass-warm p-4 mb-4">
+            <div class="text-sm font-semibold text-white leading-snug">Je hebt <b class="text-yellow">4 van de 5</b> dagen je planning gevolgd. Dat is sterke groei. 🌱</div>
+          </div>
+
+          <div class="glass p-4 mb-4">
+            <div class="text-xs uppercase tracking-wider text-white/55 font-bold mb-2">Volgende beloning</div>
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-white/8 flex items-center justify-center border border-white/10">
+                <svg width="36" height="28" viewBox="0 0 36 28">
+                  <ellipse cx="10" cy="10" rx="9" ry="7" fill="#FFF" opacity=".25"/>
+                  <ellipse cx="26" cy="10" rx="9" ry="7" fill="#FFF" opacity=".25"/>
+                  <ellipse cx="10" cy="20" rx="7" ry="5" fill="#FFF" opacity=".2"/>
+                  <ellipse cx="26" cy="20" rx="7" ry="5" fill="#FFF" opacity=".2"/>
+                  <rect x="17" y="6" width="2" height="18" rx="1" fill="#FFF" opacity=".4"/>
+                </svg>
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-bold text-white">Een vlinder voor je boom</div>
+                <div class="text-xs text-white/55">Nog 60 punten te gaan</div>
+                <div class="mt-2 h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div class="h-full bg-primary-soft rounded-full" style="width:80%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= SETTINGS ============= -->
+    <section id="screen-settings" class="screen">
+      <div class="dusk-bg"></div>
+      <div class="absolute inset-0 overflow-hidden">
+        <div class="star" style="top:12%;left:25%"></div>
+        <div class="star" style="top:8%;left:72%;animation-delay:-1s"></div>
+      </div>
+
+      <div class="relative z-10 flex flex-col h-full text-white">
+        <div class="status-bar"><span>9:41</span><span>􀙇 􀛨</span></div>
+        <div class="app-bar">
+          <h1>Meer</h1>
+          <div class="asset-wrap mascot-wrap" style="width:36px;height:36px"></div>
+        </div>
+
+        <div class="screen-scroll px-5 pt-2 pb-32">
+
+          <div class="glass p-4 mb-5 flex items-center gap-4">
+            <div class="asset-wrap mascot-wrap" style="width:56px;height:56px"></div>
+            <div class="flex-1">
+              <div class="text-base font-extrabold" id="settings-name">Jouw naam</div>
+              <div class="text-xs text-white/55">Stadium 3 · Jonge boom</div>
+            </div>
+            <button class="text-white/45 text-lg">›</button>
+          </div>
+
+          <div class="text-xs uppercase tracking-wider text-white/55 font-bold px-1 mb-2">Voorkeuren</div>
+          <div class="glass mb-5 overflow-hidden">
+            <div class="setting-row px-4 py-3.5 flex items-center justify-between border-b border-white/8">
+              <div class="flex items-center gap-3"><span class="text-base">🔊</span><span class="text-sm font-semibold">Geluid</span></div>
+              <div class="toggle" data-on="1"></div>
+            </div>
+            <div class="setting-row px-4 py-3.5 flex items-center justify-between border-b border-white/8">
+              <div class="flex items-center gap-3"><span class="text-base">🔔</span><span class="text-sm font-semibold">Meldingen</span></div>
+              <div class="toggle" data-on="1"></div>
+            </div>
+            <div class="setting-row px-4 py-3.5 flex items-center justify-between border-b border-white/8">
+              <div class="flex items-center gap-3"><span class="text-base">🌙</span><span class="text-sm font-semibold">Donkere modus</span></div>
+              <div class="toggle" data-on="1"></div>
+            </div>
+            <div class="setting-row px-4 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3"><span class="text-base">🛏️</span><span class="text-sm font-semibold">Bedtijd-herinnering</span></div>
+              <div class="toggle" data-on="1"></div>
+            </div>
+          </div>
+
+          <div class="text-xs uppercase tracking-wider text-white/55 font-bold px-1 mb-2">Doelen & app</div>
+          <div class="glass mb-5 overflow-hidden">
+            <button onclick="show('planning')" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-white/8">
+              <div class="flex items-center gap-3"><span class="text-base">🎯</span><span class="text-sm font-semibold">Doelen aanpassen</span></div>
+              <span class="text-white/40">›</span>
+            </button>
+            <button onclick="show('dagboek')" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-white/8">
+              <div class="flex items-center gap-3"><span class="text-base">📓</span><span class="text-sm font-semibold">Mijn dagboek</span></div>
+              <span class="text-white/40">›</span>
+            </button>
+            <button class="w-full px-4 py-3.5 flex items-center justify-between border-b border-white/8">
+              <div class="flex items-center gap-3"><span class="text-base">📤</span><span class="text-sm font-semibold">Gegevens exporteren</span></div>
+              <span class="text-white/40">›</span>
+            </button>
+            <button class="w-full px-4 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3"><span class="text-base">ℹ️</span>
+                <div class="text-left">
+                  <div class="text-sm font-semibold">Over Powerplan(t)</div>
+                  <div class="text-[11px] text-white/55 leading-snug max-w-[220px]">Een rustige app die je helpt je eigen doelen te halen, op jouw tempo.</div>
+                </div>
+              </div>
+              <span class="text-white/40">›</span>
+            </button>
+          </div>
+
+          <div class="text-center text-white/45 text-xs mt-4">Gemaakt met 🌿 voor MBO-studenten</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============= BOTTOM TAB BAR ============= -->
+    <nav id="tabbar" class="absolute bottom-0 left-0 right-0 z-40" style="padding: 6px 12px calc(env(safe-area-inset-bottom, 0px) + 12px);">
+      <div class="rounded-3xl flex px-2 py-1.5 mx-auto" style="max-width: 360px; background: rgba(18,30,22,0.72); backdrop-filter: blur(14px); border:1px solid rgba(255,255,255,0.12); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);">
+        <button class="tab-btn" data-tab="home" onclick="show('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-5h-2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Vandaag</span><span class="tab-dot"></span>
+        </button>
+        <button class="tab-btn" data-tab="planning" onclick="show('planning')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>
+          <span>Planning</span><span class="tab-dot"></span>
+        </button>
+        <button class="tab-btn" data-tab="tree" onclick="show('tree')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M8 8a4 4 0 1 1 8 0c0 3-2 4-2 7H10c0-3-2-4-2-7z"/></svg>
+          <span>Mijn boom</span><span class="tab-dot"></span>
+        </button>
+        <button class="tab-btn" data-tab="rust" onclick="show('rust')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span>Rust</span><span class="tab-dot"></span>
+        </button>
+        <button class="tab-btn" data-tab="settings" onclick="show('settings')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+          <span>Meer</span><span class="tab-dot"></span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+</div>
+
+
+<!-- ============= ASSET TEMPLATES (inline SVG fallback for PNG) ============= -->
+<template id="mascot-svg">
+  <svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="92" rx="26" ry="7" fill="#6BA235"/>
+    <ellipse cx="50" cy="90" rx="26" ry="6" fill="#7CB342"/>
+    <path d="M50 22 C30 22 22 42 22 60 C22 78 34 86 50 86 C66 86 78 78 78 60 C78 42 70 22 50 22 Z" fill="#7CB342"/>
+    <path d="M34 42 C30 50 30 60 34 68 C38 60 38 50 34 42 Z" fill="#9BCE5C" opacity=".55"/>
+    <ellipse cx="26" cy="78" rx="9" ry="5" fill="#6BA235" transform="rotate(-15 26 78)"/>
+    <ellipse cx="74" cy="78" rx="9" ry="5" fill="#6BA235" transform="rotate(15 74 78)"/>
+    <g>
+      <path d="M50 22 C49 16 45 12 47 6 C50 9 53 14 52 22 Z" fill="#2E5D3A"/>
+      <path d="M50 22 C51 16 55 12 53 6 C50 9 47 14 48 22 Z" fill="#4F7F3F"/>
+      <line x1="50" y1="22" x2="50" y2="14" stroke="#2E5D3A" stroke-width="0.8"/>
+    </g>
+    <path d="M37 52 Q41 56 45 52" stroke="#2E5D3A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M55 52 Q59 56 63 52" stroke="#2E5D3A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="34" cy="62" rx="3.5" ry="2.2" fill="#F4A6A0" opacity=".55"/>
+    <ellipse cx="66" cy="62" rx="3.5" ry="2.2" fill="#F4A6A0" opacity=".55"/>
+    <path d="M44 64 Q50 70 56 64" stroke="#2E5D3A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </svg>
+</template>
+
+<template id="tree-svg">
+  <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="228" rx="64" ry="6" fill="#000" opacity=".25"/>
+    <path d="M92 228 C90 200 88 170 94 140 C98 120 100 105 100 90 C100 105 102 120 106 140 C112 170 110 200 108 228 Z" fill="#8B6F47"/>
+    <path d="M100 228 C100 200 100 170 100 140 C100 120 100 105 100 90 L100 228 Z" fill="#6F5638" opacity=".5"/>
+    <path d="M100 130 Q86 122 76 116" stroke="#8B6F47" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M100 124 Q116 116 128 110" stroke="#8B6F47" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g>
+      <circle cx="100" cy="92" r="44" fill="#7CB342"/>
+      <circle cx="72" cy="108" r="32" fill="#6BA235"/>
+      <circle cx="130" cy="106" r="32" fill="#8FC85A"/>
+      <circle cx="100" cy="70" r="28" fill="#9BCE5C"/>
+      <circle cx="86" cy="100" r="22" fill="#7CB342"/>
+      <circle cx="118" cy="96" r="24" fill="#6BA235"/>
+      <circle cx="60" cy="92" r="18" fill="#7CB342"/>
+      <circle cx="140" cy="86" r="20" fill="#8FC85A"/>
+      <circle cx="116" cy="74" r="7" fill="#C2E58E" opacity=".7"/>
+      <circle cx="80" cy="86" r="5" fill="#C2E58E" opacity=".6"/>
+      <circle cx="98" cy="58" r="4" fill="#C2E58E" opacity=".5"/>
+      <ellipse cx="56" cy="100" rx="6" ry="3" fill="#5D8E2B" transform="rotate(-30 56 100)"/>
+      <ellipse cx="146" cy="100" rx="6" ry="3" fill="#5D8E2B" transform="rotate(30 146 100)"/>
+    </g>
+    <path d="M52 226 Q54 220 56 226 M62 228 Q64 222 66 228" stroke="#7CB342" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M138 226 Q140 220 142 226 M148 228 Q150 222 152 228" stroke="#7CB342" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  </svg>
+</template>
+
+
+<script>
+// ────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────
+const state = {
+  name: '',
+  bedH: 23,
+  bedM: 15,
+  goals: new Set(),
+  points: 240,
+  ringProgress: 0.6,
+  focusDur: 25, focusBrk: 5, focusRnds: 4,
+  timerInt: null, timerLeft: 0, timerTotal: 0,
+  isBreak: false, currentRnd: 1,
+  breathingTimers: [],
+  // Dagboek
+  entries: [
+    { id: 'e1', date: 'wo 10 mei', mood: 'rustig', text: 'Vandaag rustig gestudeerd. Eén hoofdstuk uit het werkboek. Niet boos op mezelf om wat ik niet deed.' },
+    { id: 'e2', date: 'di 9 mei',  mood: 'moe',    text: 'Lange schooldag. Vroeg naar bed gegaan en dat voelde goed. Even mijn telefoon weggelegd.' },
+    { id: 'e3', date: 'ma 8 mei',  mood: 'blij',   text: 'Wandeling met Mila gemaakt. Veel gelachen. Daarna ademhalingsoefening.' },
+  ],
+  todayMood: null,
+  todayEntryId: null,
+};
+
+// ────────────────────────────────────────────────
+// ASSETS (PNG-with-SVG-fallback)
+// ────────────────────────────────────────────────
+function fallbackSvg(kind){
+  const tplId = kind === 'tree' ? 'tree-svg' : 'mascot-svg';
+  return document.getElementById(tplId).innerHTML;
+}
+function fillAsset(el, kind){
+  if(el.dataset.filled) return;
+  el.dataset.filled = '1';
+  if (!window.ASSETS.usePngs) {
+    el.innerHTML = fallbackSvg(kind);
+    return;
+  }
+  const img = document.createElement('img');
+  img.alt = kind === 'tree' ? 'Boom' : 'Sprout';
+  img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;';
+  img.onerror = () => { el.innerHTML = fallbackSvg(kind); };
+  img.src = window.ASSETS[kind];
+  el.innerHTML = '';
+  el.appendChild(img);
+}
+function injectAssets() {
+  document.querySelectorAll('.mascot-wrap').forEach(el => fillAsset(el, 'mascot'));
+  document.querySelectorAll('.tree-wrap').forEach(el => fillAsset(el, 'tree'));
+}
+injectAssets();
+
+// ────────────────────────────────────────────────
+// NAV
+// ────────────────────────────────────────────────
+function show(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + name);
+  if (!el) return;
+  el.classList.add('active', 'fade-in');
+  setTimeout(() => el.classList.remove('fade-in'), 350);
+
+  const tabbar = document.getElementById('tabbar');
+  const hideOn = ['onboarding','focusrun'];
+  tabbar.style.display = hideOn.includes(name) ? 'none' : '';
+
+  const tabMap = { home:'home', planning:'planning', tree:'tree', rust:'rust', settings:'settings', focus:'home', dagboek:'rust' };
+  const active = tabMap[name];
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === active));
+
+  if (name === 'dagboek') renderEntries();
+}
+
+// ────────────────────────────────────────────────
+// ONBOARDING
+// ────────────────────────────────────────────────
+function goOb(step) {
+  if (step === 2 && document.getElementById('name-input').value.trim()) {
+    state.name = document.getElementById('name-input').value.trim();
+  }
+  document.querySelectorAll('.ob-step').forEach(s => s.classList.add('hidden'));
+  const next = document.getElementById('ob-' + step);
+  next.classList.remove('hidden');
+  next.classList.add('flex','fade-in');
+  setTimeout(() => next.classList.remove('fade-in'), 350);
+}
+document.querySelectorAll('#goal-chips .chip').forEach(c => {
+  c.addEventListener('click', () => {
+    c.classList.toggle('selected');
+    const g = c.dataset.goal;
+    if (state.goals.has(g)) state.goals.delete(g); else state.goals.add(g);
+  });
+});
+function bumpHour(d){ state.bedH=(state.bedH+d+24)%24; document.getElementById('bed-h').textContent=String(state.bedH).padStart(2,'0'); }
+function bumpMin(d){ state.bedM=(state.bedM+d+60)%60; document.getElementById('bed-m').textContent=String(state.bedM).padStart(2,'0'); }
+function finishOnboarding() {
+  if (!state.name) state.name = document.getElementById('name-input').value.trim() || 'Vriend';
+  if (state.goals.size === 0) ['Minder stress','Beter focussen','Betere slaap'].forEach(g => state.goals.add(g));
+  document.getElementById('home-greeting').textContent = 'Hoi, ' + state.name;
+  document.getElementById('settings-name').textContent = state.name;
+  document.getElementById('bed-display').textContent = String(state.bedH).padStart(2,'0') + ':' + String(state.bedM).padStart(2,'0');
+  renderGoals();
+  show('home');
+}
+function renderGoals() {
+  const list = document.getElementById('goals-list');
+  const all = Array.from(state.goals);
+  if (all.length === 0) all.push('Minder stress');
+  list.innerHTML = all.map((g,i) => `
+    <div class="flex items-center gap-3 py-2 ${i < all.length-1 ? 'border-b border-white/8' : ''}" onclick="this.querySelector('.check').classList.toggle('done')">
+      <div class="check ${i===0?'done':''}"></div>
+      <div class="flex-1 text-sm font-semibold">${g}</div>
+      <div class="text-xs text-white/45">deze week</div>
+    </div>
+  `).join('') + `
+    <button class="flex items-center gap-3 py-3 w-full text-left mt-1 border-t border-white/8">
+      <div class="w-6 h-6 rounded-full bg-white/12 flex items-center justify-center text-white font-bold">+</div>
+      <div class="text-sm font-semibold text-white/65">Doel toevoegen</div>
+    </button>
+  `;
+}
+
+// ────────────────────────────────────────────────
+// HOME — tasks + ring + points
+// ────────────────────────────────────────────────
+const RING_CIRC = 678.58;
+function setRing(p){ state.ringProgress=Math.max(0,Math.min(1,p)); document.getElementById('home-ring').setAttribute('stroke-dashoffset', RING_CIRC*(1-state.ringProgress)); }
+function toggleTask(row) {
+  const check = row.querySelector('.check');
+  const wasDone = check.classList.contains('done');
+  check.classList.toggle('done');
+  if (!wasDone) {
+    state.points += 10; setRing(state.ringProgress + 0.06);
+    document.getElementById('points-label').textContent = state.points + ' punten';
+    document.getElementById('tree-points').textContent = state.points;
+    floatPlus10(row);
+  } else {
+    state.points = Math.max(0, state.points - 10); setRing(state.ringProgress - 0.06);
+    document.getElementById('points-label').textContent = state.points + ' punten';
+    document.getElementById('tree-points').textContent = state.points;
+  }
+}
+function floatPlus10(row) {
+  const rect = row.getBoundingClientRect();
+  const phoneRect = document.querySelector('.phone-screen').getBoundingClientRect();
+  const el = document.createElement('div');
+  el.textContent = '+10';
+  el.className = 'float-up absolute font-extrabold text-sm';
+  el.style.cssText += 'color:#9BCE5C; text-shadow: 0 0 12px rgba(155,206,92,0.6);';
+  el.style.left = (rect.right - phoneRect.left - 50) + 'px';
+  el.style.top = (rect.top - phoneRect.top) + 'px';
+  el.style.zIndex = '60';
+  document.querySelector('.phone-screen').appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+// ────────────────────────────────────────────────
+// FOCUS
+// ────────────────────────────────────────────────
+function selectDur(btn, dur, brk) {
+  document.querySelectorAll('.dur-btn').forEach(b => { b.style.background='rgba(255,255,255,0.06)'; b.style.border='1px solid rgba(255,255,255,0.10)'; b.style.color='rgba(255,255,255,0.85)'; });
+  btn.style.background = '#7CB342'; btn.style.border = '1px solid #9BCE5C'; btn.style.color = 'white';
+  state.focusDur = dur; state.focusBrk = brk;
+}
+function selectRnd(btn, r) {
+  document.querySelectorAll('.rnd-btn').forEach(b => { b.style.background='rgba(255,255,255,0.06)'; b.style.border='1px solid rgba(255,255,255,0.10)'; b.style.color='rgba(255,255,255,0.85)'; });
+  btn.style.background = '#7CB342'; btn.style.border = '1px solid #9BCE5C'; btn.style.color = 'white';
+  state.focusRnds = r;
+}
+function setDefaultFocusButtons(){
+  const dur = document.querySelector('.dur-btn[data-dur="25"]'); if (dur) selectDur(dur, 25, 5);
+  const rnd = document.querySelector('.rnd-btn[data-r="4"]'); if (rnd) selectRnd(rnd, 4);
+}
+const TIMER_CIRC = 866.95;
+function fmt(s) { const m=Math.floor(s/60), sec=s%60; return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'); }
+function startFocus() { state.currentRnd = 1; state.isBreak = false; show('focusrun'); beginPhase(); }
+function beginPhase() {
+  const ring=document.getElementById('timer-ring'), lab=document.getElementById('focus-label'),
+        mode=document.getElementById('focus-mode'), sub=document.getElementById('timer-sub'),
+        quote=document.getElementById('focus-quote');
+  if (state.isBreak) {
+    state.timerTotal = state.focusBrk * 60;
+    lab.textContent = 'Pauze ' + state.currentRnd + ' van ' + state.focusRnds;
+    mode.textContent = 'Pauze'; sub.textContent = 'rust even';
+    quote.textContent = 'Strek je benen. Drink wat water. Sprout wacht hier.';
+    ring.classList.add('break');
+  } else {
+    state.timerTotal = state.focusDur * 60;
+    lab.textContent = 'Werkblok ' + state.currentRnd + ' van ' + state.focusRnds;
+    mode.textContent = 'Focus'; sub.textContent = 'tikt rustig';
+    quote.textContent = 'Adem rustig in… en uit. Sprout zit met je mee.';
+    ring.classList.remove('break');
+  }
+  state.timerLeft = state.timerTotal;
+  document.getElementById('timer-display').textContent = fmt(state.timerLeft);
+  ring.setAttribute('stroke-dashoffset', 0);
+  if (state.timerInt) clearInterval(state.timerInt);
+  state.timerInt = setInterval(tickFocus, 1000);
+}
+function tickFocus() {
+  state.timerLeft = Math.max(0, state.timerLeft - 1);
+  const pct = 1 - (state.timerLeft / state.timerTotal);
+  document.getElementById('timer-ring').setAttribute('stroke-dashoffset', TIMER_CIRC * pct);
+  document.getElementById('timer-display').textContent = fmt(state.timerLeft);
+  if (state.timerLeft <= 0) { clearInterval(state.timerInt); onPhaseEnd(); }
+}
+function onPhaseEnd() {
+  if (!state.isBreak) {
+    state.points += 20; setRing(Math.min(1, state.ringProgress + 0.1));
+    showBloom();
+    setTimeout(() => { state.isBreak = true; beginPhase(); }, 1800);
+  } else {
+    state.isBreak = false; state.currentRnd++;
+    if (state.currentRnd > state.focusRnds) {
+      document.getElementById('timer-display').textContent = '✓';
+      document.getElementById('focus-label').textContent = 'Klaar';
+      document.getElementById('focus-mode').textContent = 'Mooi gedaan.';
+      document.getElementById('focus-quote').textContent = 'Je boom groeide vandaag. 🌿';
+      setTimeout(() => show('home'), 2200);
+    } else { beginPhase(); }
+  }
+}
+function showBloom() {
+  const area = document.getElementById('bloom-area');
+  const cue = document.createElement('div');
+  cue.className = 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none';
+  cue.innerHTML = `<div class="bg-primary/95 text-white px-5 py-3 rounded-2xl font-extrabold shadow-soft mb-3 mx-auto inline-block">Goed gedaan. Je boom groeit 🌿</div>`;
+  cue.style.animation = 'fadeIn 300ms ease both';
+  area.appendChild(cue);
+  setTimeout(() => cue.remove(), 1700);
+}
+function stopFocus() { if (state.timerInt) clearInterval(state.timerInt); show('focus'); }
+
+// ────────────────────────────────────────────────
+// BREATHING
+// ────────────────────────────────────────────────
+function startBreathing() {
+  const overlay = document.getElementById('breathe-overlay');
+  overlay.classList.remove('hidden'); overlay.classList.add('flex');
+  runBreathingRound(1);
+}
+function runBreathingRound(r) {
+  document.getElementById('breathe-round').textContent = r;
+  const bar = document.getElementById('breath-bar');
+  const cue = document.getElementById('breathe-cue');
+  const cnt = document.getElementById('breathe-count');
+  cue.textContent = 'Adem in…'; cnt.textContent = '4 sec';
+  bar.style.transition = 'height 4s ease-in-out'; bar.style.height = '220px';
+  state.breathingTimers.push(setTimeout(() => {
+    cue.textContent = 'Houd vast…'; cnt.textContent = '7 sec';
+    state.breathingTimers.push(setTimeout(() => {
+      cue.textContent = 'Adem uit…'; cnt.textContent = '8 sec';
+      bar.style.transition = 'height 8s ease-in-out'; bar.style.height = '30px';
+      state.breathingTimers.push(setTimeout(() => {
+        if (r < 4) runBreathingRound(r+1);
+        else { cue.textContent = 'Mooi gedaan.'; cnt.textContent = '🌿';
+          state.breathingTimers.push(setTimeout(stopBreathing, 1800));
+        }
+      }, 8000));
+    }, 7000));
+  }, 4000));
+}
+function stopBreathing() {
+  state.breathingTimers.forEach(t => clearTimeout(t));
+  state.breathingTimers = [];
+  const overlay = document.getElementById('breathe-overlay');
+  overlay.classList.add('hidden'); overlay.classList.remove('flex');
+  const bar = document.getElementById('breath-bar');
+  bar.style.transition = ''; bar.style.height = '30px';
+}
+
+// ────────────────────────────────────────────────
+// DAGBOEK
+// ────────────────────────────────────────────────
+const MOOD_LABEL = { moe:'Moe 😴', onrustig:'Onrustig 😣', rustig:'Rustig 😌', blij:'Blij 🙂', dankbaar:'Dankbaar 🌿' };
+const MOOD_FACE = { moe:'😴', onrustig:'😣', rustig:'😌', blij:'🙂', dankbaar:'🌿' };
+
+function renderEntries() {
+  // today's card
+  const card = document.getElementById('today-entry-card');
+  const preview = document.getElementById('today-entry-preview');
+  const status = document.getElementById('today-entry-status');
+  const cta = document.getElementById('today-entry-cta');
+  const today = state.entries.find(e => e.id === state.todayEntryId);
+  if (today) {
+    status.textContent = MOOD_LABEL[today.mood] || 'opgeslagen';
+    preview.textContent = '"' + today.text.slice(0, 140) + (today.text.length > 140 ? '…' : '') + '"';
+    cta.textContent = '✏️ Aanpassen';
+  } else {
+    status.textContent = 'nog niet geschreven';
+    preview.textContent = 'Hoe voelde vandaag voor jou?';
+    cta.textContent = '✏️ Schrijf nu';
+  }
+
+  // entries list
+  const list = document.getElementById('entries-list');
+  const empty = document.getElementById('entries-empty');
+  const older = state.entries.filter(e => e.id !== state.todayEntryId);
+  document.getElementById('entry-count').textContent = older.length + (older.length === 1 ? ' entry' : ' entries');
+
+  if (older.length === 0) {
+    list.innerHTML = ''; empty.classList.remove('hidden');
+  } else {
+    empty.classList.add('hidden');
+    list.innerHTML = older.map(e => `
+      <div class="glass p-4 pop-in">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="text-xs uppercase tracking-wider text-white/55 font-bold">${e.date}</div>
+          <div class="text-base">${MOOD_FACE[e.mood]||'·'}</div>
+        </div>
+        <div class="text-sm text-white/85 leading-snug">${escapeHTML(e.text)}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function escapeHTML(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function openDagboekWriter() {
+  const ov = document.getElementById('writer-overlay');
+  ov.classList.remove('hidden'); ov.classList.add('flex');
+  const today = state.entries.find(e => e.id === state.todayEntryId);
+  // pre-fill if editing
+  document.querySelectorAll('#mood-picker .mood-pick').forEach(p => p.classList.remove('selected'));
+  if (today) {
+    const m = document.querySelector(`#mood-picker .mood-pick[data-mood="${today.mood}"]`);
+    if (m) m.classList.add('selected');
+    state.todayMood = today.mood;
+    document.getElementById('writer-text').value = today.text;
+  } else {
+    state.todayMood = null;
+    document.getElementById('writer-text').value = '';
+  }
+}
+function closeDagboekWriter() {
+  const ov = document.getElementById('writer-overlay');
+  ov.classList.add('hidden'); ov.classList.remove('flex');
+}
+function saveDagboekEntry() {
+  const text = document.getElementById('writer-text').value.trim();
+  if (!text && !state.todayMood) {
+    // nothing to save — just close gracefully
+    closeDagboekWriter(); return;
+  }
+  const existing = state.entries.find(e => e.id === state.todayEntryId);
+  if (existing) {
+    existing.text = text || '(geen tekst)';
+    existing.mood = state.todayMood || existing.mood;
+  } else {
+    const id = 'e_today_' + Date.now();
+    state.todayEntryId = id;
+    state.entries.unshift({ id, date: 'do 11 mei', mood: state.todayMood || 'rustig', text: text || '(geen tekst)' });
+    state.points += 5;
+    document.getElementById('points-label').textContent = state.points + ' punten';
+    document.getElementById('tree-points').textContent = state.points;
+  }
+  closeDagboekWriter();
+  renderEntries();
+}
+function useDagboekPrompt(prompt) {
+  const ta = document.getElementById('writer-text');
+  ta.value = (ta.value ? ta.value + '\n\n' : '') + prompt + ' ';
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+document.querySelectorAll('#mood-picker .mood-pick').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('#mood-picker .mood-pick').forEach(o => o.classList.remove('selected'));
+    p.classList.add('selected');
+    state.todayMood = p.dataset.mood;
+  });
+});
+
+// ────────────────────────────────────────────────
+// TOGGLES
+// ────────────────────────────────────────────────
+function renderToggles() {
+  document.querySelectorAll('.toggle').forEach(t => {
+    const on = t.dataset.on === '1';
+    t.style.width = '44px'; t.style.height = '26px'; t.style.borderRadius = '999px';
+    t.style.background = on ? '#7CB342' : 'rgba(255,255,255,0.18)';
+    t.style.position = 'relative'; t.style.transition = 'background .2s'; t.style.cursor = 'pointer';
+    t.innerHTML = `<span style="position:absolute;top:3px;left:${on?'21px':'3px'};width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.25);transition:left .2s"></span>`;
+    t.onclick = () => { t.dataset.on = on ? '0' : '1'; renderToggles(); };
+  });
+}
+
+// ────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────
+// ────────────────────────────────
+// MEDITATION
+// ────────────────────────────────
+const MED_CIRC = 804.25;
+const MED_CUES = [
+  'Laat je schouders zakken. Voel je adem komen en gaan.',
+  'Niet sturen — alleen volgen.',
+  'Als je gedachten afdwalen, dat hoort erbij. Kom terug naar je adem.',
+  'Voel je voeten op de grond.',
+  'Adem in… en uit. Met elke uitademing iets meer rust.',
+  'Sprout zit hier met je mee. Geen haast.',
+];
+state.medMin = 5; state.medAmb = 'stilte';
+state.medInt = null; state.medLeft = 0; state.medTotal = 0; state.medCueInt = null;
+
+function openMeditation() {
+  document.getElementById('med-setup').classList.remove('hidden');
+  document.getElementById('med-setup').classList.add('flex');
+  document.getElementById('med-run').classList.add('hidden');
+  document.getElementById('med-run').classList.remove('flex');
+  document.getElementById('med-done').classList.add('hidden');
+  document.getElementById('med-done').classList.remove('flex');
+  // default selections
+  const d = document.querySelector('.med-dur[data-min="5"]'); if (d) selectMedDur(d, 5);
+  const a = document.querySelector('.med-amb[data-amb="stilte"]'); if (a) selectMedAmb(a, 'stilte');
+  show('meditation');
+}
+function selectMedDur(btn, min) {
+  document.querySelectorAll('.med-dur').forEach(b => { b.style.background='rgba(255,255,255,0.06)'; b.style.border='1px solid rgba(255,255,255,0.10)'; b.style.color='rgba(255,255,255,0.85)'; });
+  btn.style.background = '#7CB342'; btn.style.border = '1px solid #9BCE5C'; btn.style.color = 'white';
+  state.medMin = min;
+}
+function selectMedAmb(btn, amb) {
+  document.querySelectorAll('.med-amb').forEach(b => { b.style.background='rgba(255,255,255,0.06)'; b.style.border='1px solid rgba(255,255,255,0.10)'; b.style.color='rgba(255,255,255,0.85)'; });
+  btn.style.background = 'rgba(155,206,92,0.22)'; btn.style.border = '1px solid rgba(155,206,92,0.4)'; btn.style.color = 'white';
+  state.medAmb = amb;
+}
+function startMeditation() {
+  document.getElementById('med-setup').classList.add('hidden');
+  document.getElementById('med-setup').classList.remove('flex');
+  const run = document.getElementById('med-run'); run.classList.remove('hidden'); run.classList.add('flex');
+  document.getElementById('med-ambient').textContent = state.medAmb;
+  state.medTotal = state.medMin * 60; state.medLeft = state.medTotal;
+  document.getElementById('med-display').textContent = fmt(state.medLeft);
+  document.getElementById('med-ring').setAttribute('stroke-dashoffset', 0);
+
+  // pulsing halo (4s breathing rhythm)
+  const halo = document.getElementById('med-halo');
+  let big = false;
+  const pulse = () => { big = !big; halo.style.transform = big ? 'scale(1.15)' : 'scale(1)'; };
+  pulse();
+  state.medHaloInt = setInterval(pulse, 4000);
+
+  // cue rotation
+  let cIdx = 0;
+  document.getElementById('med-cue').textContent = MED_CUES[0];
+  state.medCueInt = setInterval(() => {
+    cIdx = (cIdx + 1) % MED_CUES.length;
+    const cue = document.getElementById('med-cue');
+    cue.style.opacity = '0';
+    setTimeout(() => { cue.textContent = MED_CUES[cIdx]; cue.style.transition = 'opacity .6s'; cue.style.opacity = '1'; }, 400);
+  }, 18000);
+
+  state.medInt = setInterval(tickMeditation, 1000);
+}
+function tickMeditation() {
+  state.medLeft = Math.max(0, state.medLeft - 1);
+  const pct = 1 - state.medLeft / state.medTotal;
+  document.getElementById('med-ring').setAttribute('stroke-dashoffset', MED_CIRC * pct);
+  document.getElementById('med-display').textContent = fmt(state.medLeft);
+  if (state.medLeft <= 0) finishMeditation();
+}
+function finishMeditation() {
+  if (state.medInt) clearInterval(state.medInt);
+  if (state.medCueInt) clearInterval(state.medCueInt);
+  if (state.medHaloInt) clearInterval(state.medHaloInt);
+  state.points += 15; setRing(Math.min(1, state.ringProgress + 0.08));
+  document.getElementById('points-label').textContent = state.points + ' punten';
+  document.getElementById('tree-points').textContent = state.points;
+  document.getElementById('med-run').classList.add('hidden');
+  document.getElementById('med-run').classList.remove('flex');
+  const done = document.getElementById('med-done'); done.classList.remove('hidden'); done.classList.add('flex');
+}
+function stopMeditation() {
+  if (state.medInt) clearInterval(state.medInt);
+  if (state.medCueInt) clearInterval(state.medCueInt);
+  if (state.medHaloInt) clearInterval(state.medHaloInt);
+}
+function closeMeditation() {
+  stopMeditation();
+  document.getElementById('med-run').classList.add('hidden');
+  document.getElementById('med-run').classList.remove('flex');
+  document.getElementById('med-done').classList.add('hidden');
+  document.getElementById('med-done').classList.remove('flex');
+  document.getElementById('med-setup').classList.remove('hidden');
+  document.getElementById('med-setup').classList.add('flex');
+}
+
+setRing(0.6);
+setDefaultFocusButtons();
+renderToggles();
+renderEntries();
+show('onboarding');
+</script>
+
+</body>
+</html>
