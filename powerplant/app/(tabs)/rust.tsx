@@ -44,6 +44,13 @@ export default function Rust() {
       variant: "green",
       onPress: () => router.push("/(tabs)/planning"),
     },
+    {
+      emoji: "🤝",
+      title: "Buddy",
+      sub: "samen volhouden",
+      variant: "default",
+      onPress: () => router.push("/buddy" as any),
+    },
   ];
 
   return (
