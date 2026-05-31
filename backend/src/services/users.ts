@@ -68,7 +68,7 @@ export async function searchUsers(query: string, currentUserId: string) {
   if (query.length < 2) return [];
   return prisma.user.findMany({
     where: {
-      username: { contains: query, mode: 'insensitive' },
+      username: { contains: query },
       id: { not: currentUserId },
       deletedAt: null,
     },
