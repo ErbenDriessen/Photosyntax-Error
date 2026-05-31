@@ -24,6 +24,7 @@ export default function RootLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="focus" />
       <Stack.Screen name="dagboek" />
+      <Stack.Screen name="buddy" />
       <Stack.Screen name="meditation" options={{ presentation: "modal" }} />
       <Stack.Screen name="breathing" options={{ presentation: "modal" }} />
     </Stack>

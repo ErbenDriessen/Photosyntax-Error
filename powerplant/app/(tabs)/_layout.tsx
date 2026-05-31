@@ -38,6 +38,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="home" options={{ tabBarIcon: ({ focused }) => tabIcon("Vandaag", focused) }} />
       <Tabs.Screen name="planning" options={{ tabBarIcon: ({ focused }) => tabIcon("Planning", focused) }} />
       <Tabs.Screen name="tree" options={{ tabBarIcon: ({ focused }) => tabIcon("Mijn boom", focused) }} />
+      <Tabs.Screen name="buddy" options={{ tabBarIcon: ({ focused }) => tabIcon("Buddy", focused) }} />
       <Tabs.Screen name="rust" options={{ tabBarIcon: ({ focused }) => tabIcon("Rust", focused) }} />
       <Tabs.Screen name="settings" options={{ tabBarIcon: ({ focused }) => tabIcon("Meer", focused) }} />
     </Tabs>
