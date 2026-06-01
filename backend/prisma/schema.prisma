@@ -8,7 +8,7 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(uuid())
+  id           Int       @id @default(autoincrement())
   username     String    @unique
   email        String    @unique
   passwordHash String
@@ -21,9 +21,9 @@ model User {
 }
 
 model Buddy {
-  id          String      @id @default(uuid())
-  requesterId String
-  receiverId  String
+  id          Int         @id @default(autoincrement())
+  requesterId Int
+  receiverId  Int
   status      BuddyStatus @default(pending)
   createdAt   DateTime    @default(now())
 
@@ -41,9 +41,9 @@ enum BuddyStatus {
 }
 
 model Message {
-  id       String   @id @default(uuid())
-  buddyId  String
-  senderId String
+  id       Int      @id @default(autoincrement())
+  buddyId  Int
+  senderId Int
   body     String
   type     String   @default("text")
   sentAt   DateTime @default(now())

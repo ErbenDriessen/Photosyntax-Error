@@ -1,15 +1,15 @@
 export type JwtPayload = {
-  userId: string;
+  userId: number;
 };
 
 export type UserPublic = {
-  id: string;
+  id: number;
   username: string;
   createdAt: Date;
 };
 
 export type BuddyWithOther = {
-  id: string;
+  id: number;
   status: 'pending' | 'accepted' | 'blocked';
   createdAt: Date;
   other: UserPublic;

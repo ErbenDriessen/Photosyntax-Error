@@ -3,14 +3,14 @@ import { prisma } from '../db/client';
 import type { BuddyWithOther } from '../types';
 
 export const CreateBuddySchema = z.object({
-  receiverId: z.string().uuid(),
+  receiverId: z.number().int().positive(),
 });
 
 export const UpdateBuddySchema = z.object({
   status: z.enum(['accepted', 'blocked']),
 });
 
-export async function createBuddyRequest(requesterId: string, receiverId: string) {
+export async function createBuddyRequest(requesterId: number, receiverId: number) {
   if (requesterId === receiverId) {
     throw Object.assign(new Error('Je kunt jezelf niet als buddy toevoegen'), { status: 400 });
   }
@@ -27,7 +27,7 @@ export async function createBuddyRequest(requesterId: string, receiverId: string
   return prisma.buddy.create({ data: { requesterId, receiverId } });
 }
 
-export async function listBuddies(userId: string): Promise<BuddyWithOther[]> {
+export async function listBuddies(userId: number): Promise<BuddyWithOther[]> {
   const buddies = await prisma.buddy.findMany({
     where: { OR: [{ requesterId: userId }, { receiverId: userId }] },
     include: {
@@ -50,8 +50,8 @@ export async function listBuddies(userId: string): Promise<BuddyWithOther[]> {
 }
 
 export async function updateBuddyStatus(
-  buddyId: string,
-  userId: string,
+  buddyId: number,
+  userId: number,
   newStatus: 'accepted' | 'blocked'
 ) {
   const buddy = await prisma.buddy.findUnique({ where: { id: buddyId } });

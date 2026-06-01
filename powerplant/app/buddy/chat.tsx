@@ -8,9 +8,9 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
 import { DuskBackground } from "../../components/DuskBackground";
-import { FakeStatusBar } from "../../components/FakeStatusBar";
 import { useBuddyStore } from "../../stores/useBuddyStore";
 import * as buddyApi from "../../features/buddy/api/buddyApi";
 import { loadCachedMessages, cacheMessages } from "../../features/buddy/storage/buddyStorage";
@@ -47,8 +47,8 @@ export default function ChatScreen() {
 
     const optimistic: Message = {
       id: `pending-${Date.now()}`,
-      buddyId,
-      senderId: currentUser?.id ?? "",
+      buddyId: parseInt(buddyId, 10),
+      senderId: currentUser?.id ?? 0,
       body: text,
       type: "text",
       sentAt: new Date().toISOString(),
@@ -64,15 +64,15 @@ export default function ChatScreen() {
     }
   }
 
-  const myId = currentUser?.id ?? "";
+  const myId = currentUser?.id ?? 0;
+  const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1">
       <DuskBackground />
-      <FakeStatusBar />
 
-      {/* Header */}
-      <View className="px-5 pt-2 pb-3 flex-row items-center gap-3">
+      {/* Header — begint onder de systeembalk */}
+      <View className="px-5 pb-3 flex-row items-center gap-3" style={{ paddingTop: insets.top + 8 }}>
         <Pressable onPress={() => router.back()} className="pr-2 py-1">
           <Text className="text-white text-xl">‹</Text>
         </Pressable>
@@ -92,7 +92,7 @@ export default function ChatScreen() {
         <FlatList
           ref={listRef}
           data={messages}
-          keyExtractor={(m) => m.id}
+          keyExtractor={(m) => String(m.id)}
           contentContainerClassName="px-4 pt-2 pb-4"
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           renderItem={({ item: m }) => {
@@ -126,16 +126,19 @@ export default function ChatScreen() {
         />
 
         {/* Invoerbalk */}
-        <View className="flex-row items-center gap-2 px-4 py-3 border-t border-white/10">
+        <View
+          className="flex-row items-center gap-2 px-4 py-3 border-t border-white/10"
+          style={{ paddingBottom: insets.bottom + 12 }}
+        >
           <TextInput
             className="flex-1 text-white text-sm bg-white/10 rounded-2xl px-4 py-2.5"
             placeholder="Schrijf een berichtje..."
             placeholderTextColor="rgba(255,255,255,0.35)"
             value={input}
             onChangeText={setInput}
-            multiline
             returnKeyType="send"
             onSubmitEditing={handleSend}
+            blurOnSubmit={false}
           />
           <Pressable
             onPress={handleSend}

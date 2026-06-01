@@ -5,8 +5,8 @@ export async function listMessages(req: Request, res: Response): Promise<void> {
   try {
     res.json(
       await getMessages(
-        req.params.id,
-        res.locals.userId as string,
+        parseInt(req.params.id, 10),
+        res.locals.userId as number,
         req.query.since as string | undefined
       )
     );
@@ -19,7 +19,11 @@ export async function listMessages(req: Request, res: Response): Promise<void> {
 export async function createMessage(req: Request, res: Response): Promise<void> {
   try {
     res.status(201).json(
-      await sendMessage(req.params.id, res.locals.userId as string, req.body)
+      await sendMessage(
+        parseInt(req.params.id, 10),
+        res.locals.userId as number,
+        req.body
+      )
     );
   } catch (err: unknown) {
     const e = err as { status?: number; message: string };

@@ -1,5 +1,5 @@
 export type User = {
-  id: string;
+  id: number;
   username: string;
   email?: string;
   createdAt: string;
@@ -8,11 +8,11 @@ export type User = {
 export type BuddyStatus = 'pending' | 'accepted' | 'blocked';
 
 export type Buddy = {
-  id: string;
+  id: number;
   status: BuddyStatus;
   createdAt: string;
   other: {
-    id: string;
+    id: number;
     username: string;
     createdAt: string;
   };
@@ -20,9 +20,9 @@ export type Buddy = {
 };
 
 export type Message = {
-  id: string;
-  buddyId: string;
-  senderId: string;
+  id: number | string;
+  buddyId: number;
+  senderId: number;
   body: string;
   type: string;
   sentAt: string;

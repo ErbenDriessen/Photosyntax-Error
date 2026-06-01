@@ -17,7 +17,7 @@ export const UpdateUserSchema = z
     path: ['currentPassword'],
   });
 
-export async function getUser(userId: string) {
+export async function getUser(userId: number) {
   const user = await prisma.user.findFirst({
     where: { id: userId, deletedAt: null },
     select: { id: true, username: true, email: true, createdAt: true },
@@ -26,7 +26,7 @@ export async function getUser(userId: string) {
   return user;
 }
 
-export async function updateUser(userId: string, data: z.infer<typeof UpdateUserSchema>) {
+export async function updateUser(userId: number, data: z.infer<typeof UpdateUserSchema>) {
   const user = await prisma.user.findFirst({ where: { id: userId, deletedAt: null } });
   if (!user) throw Object.assign(new Error('Gebruiker niet gevonden'), { status: 404 });
 
@@ -46,7 +46,7 @@ export async function updateUser(userId: string, data: z.infer<typeof UpdateUser
   });
 }
 
-export async function softDeleteUser(userId: string): Promise<void> {
+export async function softDeleteUser(userId: number): Promise<void> {
   await prisma.$transaction([
     prisma.user.update({
       where: { id: userId },
@@ -64,7 +64,7 @@ export async function softDeleteUser(userId: string): Promise<void> {
   ]);
 }
 
-export async function searchUsers(query: string, currentUserId: string) {
+export async function searchUsers(query: string, currentUserId: number) {
   if (query.length < 2) return [];
   return prisma.user.findMany({
     where: {

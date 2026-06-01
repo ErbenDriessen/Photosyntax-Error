@@ -50,7 +50,6 @@ export default function RegisterScreen() {
           </Text>
           <TextInput
             className="text-white text-base py-2 border-b border-white/20 mb-4"
-            placeholder="bijv. emma_plant"
             placeholderTextColor="rgba(255,255,255,0.3)"
             value={username}
             onChangeText={setUsername}

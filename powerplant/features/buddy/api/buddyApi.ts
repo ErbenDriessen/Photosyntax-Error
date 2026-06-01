@@ -7,7 +7,7 @@ import type { User, Buddy, Message } from '../types';
  * Voor Android emulator: http://10.0.2.2:3000
  * Voor iOS simulator: localhost werkt gewoon.
  */
-export const API_BASE = 'http://localhost:3000';
+export const API_BASE = 'http://145.138.68.44:3306';
 const TOKEN_KEY = 'buddy-jwt';
 
 export async function saveToken(token: string): Promise<void> {

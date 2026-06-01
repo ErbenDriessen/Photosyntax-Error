@@ -6,7 +6,7 @@ export const SendMessageSchema = z.object({
   type: z.string().default('text'),
 });
 
-async function assertParticipant(buddyId: string, userId: string) {
+async function assertParticipant(buddyId: number, userId: number) {
   const buddy = await prisma.buddy.findFirst({
     where: {
       id: buddyId,
@@ -18,7 +18,7 @@ async function assertParticipant(buddyId: string, userId: string) {
   return buddy;
 }
 
-export async function getMessages(buddyId: string, userId: string, since?: string) {
+export async function getMessages(buddyId: number, userId: number, since?: string) {
   await assertParticipant(buddyId, userId);
   return prisma.message.findMany({
     where: {
@@ -30,8 +30,8 @@ export async function getMessages(buddyId: string, userId: string, since?: strin
 }
 
 export async function sendMessage(
-  buddyId: string,
-  senderId: string,
+  buddyId: number,
+  senderId: number,
   data: z.infer<typeof SendMessageSchema>
 ) {
   await assertParticipant(buddyId, senderId);
