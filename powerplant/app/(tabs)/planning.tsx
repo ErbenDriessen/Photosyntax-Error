@@ -1,5 +1,7 @@
 // powerplant/app/(tabs)/planning.tsx
-import { ScrollView, Text, View } from "react-native";
+import { useCalendarStore } from "../../stores/useCalendarStore";
+import { router } from "expo-router";
+import { ScrollView, Text, View, Pressable } from "react-native";
 import { DuskBackground } from "../../components/DuskBackground";
 import { FakeStatusBar } from "../../components/FakeStatusBar";
 import { GlassCard } from "../../components/GlassCard";
@@ -21,6 +23,7 @@ const TONE_BG: Record<PlanTone, string> = {
 export default function Planning() {
   const timeline = getPlannedDay();
   const suggestion = getSuggestion();
+  const entries = useCalendarStore((s) => s.entries);
 
   return (
     <View className="flex-1">
@@ -33,7 +36,7 @@ export default function Planning() {
       </View>
 
       <ScrollView contentContainerClassName="px-5 pt-2 pb-32">
-        <View className="flex-row items-center gap-2 px-1 mb-2">
+        <View className="flex-row items-center justify-between px-1 mb-2">
           <Text className="text-white/55 text-xs font-bold uppercase tracking-widest">
             Dagindeling
           </Text>
@@ -41,6 +44,11 @@ export default function Planning() {
             <Text className="text-primary-soft text-[10px] font-bold">AI</Text>
           </View>
           <Text className="text-white/40 text-xs">— gemaakt voor jou</Text>
+          <Pressable
+              onPress={() => router.push("/calendar/edit")}
+              className="px-2 py-1 rounded-lg bg-white/10 border border-white/10">
+              <Text className="text-white text-xs">✏️ Edit</Text>
+          </Pressable>
         </View>
 
         <GlassCard className="p-5 mb-5">
@@ -99,6 +107,22 @@ export default function Planning() {
             </View>
           </GlassCard>
         )}
+        
+        <View className="flex-row gap-3 mb-5">
+        <View className="flex-1">
+          <SoftButton
+            label="Kalender vullen"
+            onPress={() => router.push("/calendar/calendarinsert")}
+          />
+        </View>
+
+        <View className="flex-1">
+          <SoftButton
+            label="Taak plannen"
+            onPress={() => router.push("/calendar/taskinsert")}
+          />
+        </View>
+      </View>
 
         <Text className="text-center text-white/45 text-xs px-6">
           Doelen beheer je op het home-scherm.
